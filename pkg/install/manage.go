@@ -53,7 +53,10 @@ const (
 
 // Row is one line of `outdated`.
 type Row struct {
-	Name    string `json:"name"`
+	Name string `json:"name"`
+	// Source is the GitHub repository a row is about, for libraries that read
+	// releases of several.
+	Source  string `json:"source,omitempty"`
 	Current string `json:"current"`
 	Latest  string `json:"latest"`
 	Status  string `json:"status"`
@@ -114,19 +117,75 @@ func chartOf(c *config.Config) *config.HelmChart {
 	return nil
 }
 
+// chartVersions returns the versions of the chart returned by chartOf that a
+// library's targets pin.
+func chartVersions(c *config.Config) []string {
+	chart := chartOf(c)
+	var versions []string
+	for _, t := range c.Specs {
+		if h := t.Helm; h != nil && h.Chart == chart.Chart && h.Repo == chart.Repo && h.Version != "" {
+			versions = append(versions, h.Version)
+		}
+	}
+	return versions
+}
+
 func sameVersion(a, b string) bool {
 	return strings.TrimPrefix(a, "v") == strings.TrimPrefix(b, "v")
 }
 
-// Outdated reports each library's current and newest version. Listing errors
-// mark only that library's row.
-func Outdated(ctx context.Context, m *manifest.Manifest, lk *lock.Lock, lib *manifest.Library, auth credentials.Options) Row {
+// OutdatedOptions are the upstream sources Outdated asks.
+type OutdatedOptions struct {
+	HelmAuth credentials.Options
+	Releases *discovery.ReleaseLister
+}
+
+// Outdated reports a library's current and newest version: one row, or one
+// per release series for libraries with URLs of several. Relative paths are
+// resolved against root; lk may be empty. Listing errors mark only that row.
+func Outdated(ctx context.Context, root string, lk *lock.Lock, lib *manifest.Library, opts OutdatedOptions) []Row {
+	if !Listable(lib) {
+		return outdatedReleases(ctx, lib, opts.Releases)
+	}
+	return []Row{outdatedVersions(ctx, root, lk, lib, opts.HelmAuth)}
+}
+
+// outdatedReleases compares the versions in a library's GitHub URLs with the
+// repositories' tags.
+func outdatedReleases(ctx context.Context, lib *manifest.Library, lister *discovery.ReleaseLister) []Row {
+	releases := discovery.Releases(lib.Config)
+	if len(releases) == 0 {
+		return []Row{{Name: lib.Name, Status: StatusNotUpdatable}}
+	}
+	rows := make([]Row, 0, len(releases))
+	for _, r := range releases {
+		row := Row{Name: lib.Name, Current: r.Version}
+		if len(releases) > 1 {
+			row.Source = r.Series.Name()
+		}
+		latest, err := lister.Latest(ctx, r)
+		row.Latest = latest
+		switch {
+		case err != nil:
+			row.Status, row.Error = StatusError, err.Error()
+		case latest == "":
+			row.Status = StatusNotUpdatable
+		case discovery.CompareVersions(latest, r.Version) > 0:
+			row.Status = StatusOutdated
+		default:
+			row.Status = StatusUpToDate
+		}
+		rows = append(rows, row)
+	}
+	return rows
+}
+
+// outdatedVersions compares the versions of a spec generator or Helm chart
+// with those listed upstream.
+func outdatedVersions(ctx context.Context, root string, lk *lock.Lock, lib *manifest.Library, auth credentials.Options) Row {
 	row := Row{Name: lib.Name}
-	versions, ok, err := Candidates(ctx, m.Root, lib, auth)
+	versions, _, err := Candidates(ctx, root, lib, auth)
 	switch {
-	case !ok:
-		row.Status = StatusNotUpdatable
-		return row
 	case err != nil:
 		row.Status, row.Error = StatusError, err.Error()
 		return row
@@ -147,8 +206,8 @@ func Outdated(ctx context.Context, m *manifest.Manifest, lk *lock.Lock, lib *man
 	if len(current) == 0 {
 		if g := lib.Config.SpecGenerator; g != nil {
 			current = g.Versions
-		} else if h := chartOf(lib.Config); h != nil && h.Version != "" {
-			current = []string{h.Version}
+		} else {
+			current = chartVersions(lib.Config)
 		}
 	}
 	// the newest current version, in upstream order
