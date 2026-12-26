@@ -1,3 +1,0 @@
-kind: Added
-body: Add idempotent Ansible publishing and a batched GitHub Actions workflow for per-library package repositories.
-time: 2026-12-26T18:38:12.84689-05:00
