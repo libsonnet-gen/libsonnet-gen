@@ -1,0 +1,91 @@
+name: publish
+
+on:
+  push:
+    branches: [main]
+    paths: ["libs/**"]
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Library names separated by spaces, or "all"
+        required: true
+
+permissions:
+  contents: read
+
+# One publish run at a time. Later merges wait in line; none are dropped.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+  queue: max
+
+env:
+  GENERATOR_VERSION: v0.5.0
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      batches: ${{ steps.select.outputs.batches }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$PACKAGES" = all ]; then
+            names=$(ls libs)
+          elif [ -n "$PACKAGES" ]; then
+            names=$(tr -s ' ' '\n' <<<"$PACKAGES")
+          else
+            names=$(git diff --name-only "$BEFORE" HEAD -- libs | cut -d/ -f2 | sort -u)
+          fi
+          # Deal the libraries out like cards into at most 8 batches,
+          # one batch for every 4 libraries.
+          batches=$(jq -cRn --argjson per 4 --argjson max 8 '
+            [inputs | select(length > 0)] as $l
+            | ([$max, (($l | length) / $per | ceil)] | min) as $n
+            | [range($n) as $b | [range($b; $l | length; $n) as $i | $l[$i]] | join(",")]
+          ' <<<"$names")
+          echo "batches=$batches" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: select
+    if: needs.select.outputs.batches != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: ${{ fromJSON(needs.select.outputs.batches) }}
+    steps:
+      # The latest main, so that re-running an old run never publishes old content.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: ansible/requirements.txt
+      - run: pip install -r ansible/requirements.txt
+      - name: Download the pinned generator
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL "https://github.com/libsonnet-gen/libsonnet-gen/releases/download/$GENERATOR_VERSION/libsonnet-gen_linux_x86_64.tar.gz" | tar xz libsonnet-gen
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          client-id: ${{ vars.PUBLISH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PUBLISH_APP_KEY }}
+          owner: libsonnet-gen
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BATCH: ${{ matrix.batch }}
+        run: |
+          gh auth setup-git
+          ansible-playbook -i ansible/inventory.py ansible/publish.yml --forks 4 --limit "$BATCH"
