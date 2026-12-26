@@ -7,4 +7,5 @@ libs/*/*
 
 # built by make build
 /libsonnet-gen
+/build/
 coverage.out
