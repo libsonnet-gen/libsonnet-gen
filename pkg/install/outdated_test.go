@@ -10,11 +10,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/discovery"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/lock"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/discovery"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/lock"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
 func TestOutdated_GitHubURLs(t *testing.T) {

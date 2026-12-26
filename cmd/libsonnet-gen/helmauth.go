@@ -10,7 +10,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
 )
 
 // helmAuthFlags returns the Helm repository/registry authentication flags.

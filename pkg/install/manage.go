@@ -7,12 +7,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/discovery"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/lock"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/discovery"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/lock"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
 )
 
 // Forget removes libraries from the lock and, unless keepFiles, deletes their

@@ -15,7 +15,7 @@ import (
 	jsv "github.com/santhosh-tekuri/jsonschema/v6"
 	"sigs.k8s.io/yaml"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
 // Schema is a compiled JSON Schema.

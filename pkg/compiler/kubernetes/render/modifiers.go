@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
-	j "github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
-	d "github.com/thisisibrahimd/libsonnet-gen/pkg/builder/docsonnet"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/kubernetes/model"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/swagger"
+	j "github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
+	d "github.com/libsonnet-gen/libsonnet-gen/pkg/builder/docsonnet"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/kubernetes/model"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/swagger"
 )
 
 const (

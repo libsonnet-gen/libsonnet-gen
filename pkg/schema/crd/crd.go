@@ -21,7 +21,7 @@ import (
 	apiextensionsv1beta1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1beta1"
 	"sigs.k8s.io/yaml"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/swagger"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/swagger"
 )
 
 //go:embed objectmeta.json

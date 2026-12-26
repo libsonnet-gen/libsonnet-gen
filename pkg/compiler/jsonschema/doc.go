@@ -8,7 +8,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
 )
 
 const maxDocValueLen = 120

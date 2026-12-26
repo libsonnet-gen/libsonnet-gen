@@ -7,7 +7,7 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
 )
 
 // List returns the versions a spec generator would consider, newest first

@@ -15,7 +15,7 @@ import (
 )
 
 // modulePath prefixes the function names of this module's stack frames.
-const modulePath = "github.com/thisisibrahimd/libsonnet-gen/"
+const modulePath = "github.com/libsonnet-gen/libsonnet-gen/"
 
 // moduleRoot is the directory of this module in the file names of stack
 // frames: the source checkout, or modulePath when built with -trimpath.

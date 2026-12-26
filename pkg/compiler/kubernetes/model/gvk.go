@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/swagger"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/swagger"
 )
 
 // Groups represents a list of group

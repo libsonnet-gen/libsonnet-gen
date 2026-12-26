@@ -20,7 +20,7 @@ builds:
       - CGO_ENABLED=0
     ldflags:
       - -s -w -extldflags "-static"
-      - -X github.com/thisisibrahimd/libsonnet-gen/pkg/version.Version={{.Version}}
+      - -X github.com/libsonnet-gen/libsonnet-gen/pkg/version.Version={{.Version}}
     goos:
       - linux
       - darwin
@@ -48,7 +48,7 @@ dockers_v2:
   - id: libsonnet-gen
     dockerfile: "Containerfile"
     images:
-      - "ghcr.io/thisisibrahimd/libsonnet-gen"
+      - "ghcr.io/libsonnet-gen/libsonnet-gen"
     extra_files:
       - LICENSE
     labels:

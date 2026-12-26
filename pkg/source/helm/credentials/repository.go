@@ -12,7 +12,7 @@ import (
 
 	"sigs.k8s.io/yaml"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
 // Repository is what is needed to talk to one classic chart repository.

@@ -10,7 +10,7 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
 )
 
 var challengeParamRe = regexp.MustCompile(`(\w+)="([^"]*)"`)

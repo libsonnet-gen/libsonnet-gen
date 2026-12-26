@@ -14,9 +14,9 @@ import (
 
 	"sigs.k8s.io/yaml"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/chart"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/chart"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
 )
 
 type entry struct {

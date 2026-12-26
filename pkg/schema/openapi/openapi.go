@@ -17,8 +17,8 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
 // Document is a parsed OpenAPI document.

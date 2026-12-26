@@ -23,7 +23,7 @@ func TestInit(t *testing.T) {
 	assert.Contains(t, stderr, "libsonnet-gen install")
 	data, err := os.ReadFile(filepath.Join(root, "libsonnet-gen.json"))
 	require.NoError(t, err)
-	assert.Contains(t, string(data), `"$schema": "https://raw.githubusercontent.com/thisisibrahimd/libsonnet-gen/main/schema/libsonnet-gen.schema.json"`)
+	assert.Contains(t, string(data), `"$schema": "https://raw.githubusercontent.com/libsonnet-gen/libsonnet-gen/main/schema/libsonnet-gen.schema.json"`)
 
 	_, stderr, err = run(t, "validate")
 	require.NoError(t, err, stderr)

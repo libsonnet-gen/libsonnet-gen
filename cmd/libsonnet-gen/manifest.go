@@ -10,7 +10,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest"
 )
 
 func manifestFlag() cli.Flag {

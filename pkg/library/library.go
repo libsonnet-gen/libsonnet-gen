@@ -19,7 +19,7 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
 )
 
 // Names of the entries of a library directory.

@@ -22,22 +22,22 @@ it comes from flags (`generate <type> -o DIR`) or from a library file
 ### Docker
 
 ```bash
-docker pull ghcr.io/thisisibrahimd/libsonnet-gen:<version>
+docker pull ghcr.io/libsonnet-gen/libsonnet-gen:<version>
 ```
 
 ### Binary release
 
-Download pre-built binaries from [GitHub Releases](https://github.com/thisisibrahimd/libsonnet-gen/releases):
+Download pre-built binaries from [GitHub Releases](https://github.com/libsonnet-gen/libsonnet-gen/releases):
 
 ```bash
-curl -sL https://github.com/thisisibrahimd/libsonnet-gen/releases/latest/download/libsonnet-gen_linux_x86_64.tar.gz | tar xz
+curl -sL https://github.com/libsonnet-gen/libsonnet-gen/releases/latest/download/libsonnet-gen_linux_x86_64.tar.gz | tar xz
 sudo mv libsonnet-gen /usr/local/bin/
 ```
 
 ### From source
 
 ```bash
-go install github.com/thisisibrahimd/libsonnet-gen@latest
+go install github.com/libsonnet-gen/libsonnet-gen@latest
 ```
 
 ## Quick start
@@ -241,7 +241,7 @@ single version written straight into `output`.
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/thisisibrahimd/libsonnet-gen/main/schema/libsonnet-gen.schema.json",
+  "$schema": "https://raw.githubusercontent.com/libsonnet-gen/libsonnet-gen/main/schema/libsonnet-gen.schema.json",
   "libraries": {
     "cert-manager": {
       "output": "lib/cert-manager",

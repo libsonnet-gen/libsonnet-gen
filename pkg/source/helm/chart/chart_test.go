@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/chart"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/helmtest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/chart"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/helmtest"
 )
 
 func TestLoadArchive_WithSubchartsAndAliases(t *testing.T) {

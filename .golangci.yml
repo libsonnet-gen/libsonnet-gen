@@ -83,7 +83,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/thisisibrahimd/libsonnet-gen
+        - github.com/libsonnet-gen/libsonnet-gen
 
 issues:
   max-issues-per-linter: 0

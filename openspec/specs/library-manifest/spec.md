@@ -114,7 +114,7 @@ The whole manifest SHALL be validated before anything is fetched or written, wit
 - **THEN** the manifest is valid and `install` does nothing, apart from pruning previously installed libraries
 
 ### Requirement: Published JSON Schema
-The project SHALL publish a JSON Schema (draft 2020-12) for the manifest at `schema/libsonnet-gen.schema.json`, with `$id` `https://raw.githubusercontent.com/thisisibrahimd/libsonnet-gen/main/schema/libsonnet-gen.schema.json`. It documents every field with its defaults and per-library rules. Rules that span several libraries, such as output overlap, are enforced only by libsonnet-gen.
+The project SHALL publish a JSON Schema (draft 2020-12) for the manifest at `schema/libsonnet-gen.schema.json`, with `$id` `https://raw.githubusercontent.com/libsonnet-gen/libsonnet-gen/main/schema/libsonnet-gen.schema.json`. It documents every field with its defaults and per-library rules. Rules that span several libraries, such as output overlap, are enforced only by libsonnet-gen.
 
 #### Scenario: Editor completion
 - **WHEN** a manifest sets `"$schema"` to the published URL

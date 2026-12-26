@@ -11,8 +11,8 @@ import (
 
 	"github.com/fatih/camelcase"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/swagger"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/swagger"
 )
 
 type excludeType string

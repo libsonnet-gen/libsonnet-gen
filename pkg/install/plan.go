@@ -14,11 +14,11 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/library"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/lock"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/library"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/lock"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
 // Kind of work for one library.

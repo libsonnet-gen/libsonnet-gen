@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"os"
 
-	j "github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/kubernetes/model"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/kubernetes/render"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/swagger"
+	j "github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/kubernetes/model"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/kubernetes/render"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/swagger"
 )
 
 const dMock = `local d = {

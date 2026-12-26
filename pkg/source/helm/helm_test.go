@@ -18,10 +18,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/helmtest"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/registry"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/helmtest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/registry"
 )
 
 func TestRepo_FetchWithBasicAuth(t *testing.T) {

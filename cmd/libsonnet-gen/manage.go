@@ -17,14 +17,14 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/discovery"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/install"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/lock"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest/infer"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/version"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/discovery"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/install"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/lock"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest/infer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/version"
 )
 
 // loadManifest finds and loads a valid manifest and returns its bytes.

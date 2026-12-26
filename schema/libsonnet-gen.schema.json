@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/thisisibrahimd/libsonnet-gen/main/schema/libsonnet-gen.schema.json",
+  "$id": "https://raw.githubusercontent.com/libsonnet-gen/libsonnet-gen/main/schema/libsonnet-gen.schema.json",
   "title": "libsonnet-gen manifest",
   "description": "libsonnet-gen.json: the Jsonnet libraries a project generates and where each one is written. Run `libsonnet-gen install` to generate them. Each entry has the shape of a <name>.libsonnet-gen.json file plus `output`. Rules that span several libraries (outputs must not overlap) are checked by libsonnet-gen, not by this schema.",
   "type": "object",

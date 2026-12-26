@@ -10,9 +10,9 @@ import (
 	"github.com/sebdah/goldie/v2"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/jsonschema"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/writer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/jsonschema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/writer"
 )
 
 func TestLibrary(t *testing.T) {

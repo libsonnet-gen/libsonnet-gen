@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	cmd "github.com/thisisibrahimd/libsonnet-gen/cmd/libsonnet-gen"
+	cmd "github.com/libsonnet-gen/libsonnet-gen/cmd/libsonnet-gen"
 )
 
 func main() {

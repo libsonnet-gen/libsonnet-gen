@@ -7,10 +7,10 @@ import (
 
 	"github.com/sebdah/goldie/v2"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/kubernetes"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/library"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/swagger"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/writer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/kubernetes"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/library"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/swagger"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/writer"
 )
 
 type k8sTestCase struct {
