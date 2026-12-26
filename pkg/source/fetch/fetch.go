@@ -22,7 +22,7 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/version"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/version"
 )
 
 // DefaultMaxBytes is the largest response body accepted by default (512 MiB).

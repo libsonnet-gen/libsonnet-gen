@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
 )
 
 const crdYAML = `apiVersion: apiextensions.k8s.io/v1

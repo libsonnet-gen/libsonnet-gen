@@ -14,9 +14,9 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/chart"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/chart"
 )
 
 // resourceBase is the URL prefix for the in-memory schema resources.

@@ -6,7 +6,7 @@
 package docsonnet
 
 import (
-	j "github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
+	j "github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
 )
 
 const dPkg = "doc-util/main.libsonnet"

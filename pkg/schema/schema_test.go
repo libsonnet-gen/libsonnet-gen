@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema"
 )
 
 func TestCompile_YAMLAndUnsupportedRegex(t *testing.T) {

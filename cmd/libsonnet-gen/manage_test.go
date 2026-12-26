@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/lock"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/helmtest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/lock"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/helmtest"
 )
 
 // chartRepo serves chart "app" in a classic repository and an OpenAPI
@@ -201,4 +201,53 @@ func TestOutdatedAndUpdate(t *testing.T) {
 	require.ErrorContains(t, err, "broken")
 	assert.Contains(t, stderr, "pinned: 1.1.0 -> 1.2.0")
 	assert.Contains(t, readFile(t, filepath.Join(root, "libsonnet-gen.json")), `"version": "1.2.0"`)
+}
+
+func TestOutdatedConfig(t *testing.T) {
+	repo := newChartRepo(t, "1.0.0", "1.1.0", "1.2.0")
+	helmtest.Isolate(t)
+	root := t.TempDir()
+	t.Chdir(root)
+	write := func(name, body string) {
+		t.Helper()
+		dir := filepath.Join(root, "libs", name)
+		require.NoError(t, os.MkdirAll(dir, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, name+".libsonnet-gen.json"), []byte(body), 0o644))
+	}
+	chart := func(version string) string {
+		return `{"output": "` + version + `", "helm": {"chart": "app", "repo": "` + repo.URL + `", "version": "` + version + `"}}`
+	}
+	write("behind", `{"type": "helm", "specs": [`+chart("1.0.0")+`, `+chart("1.1.0")+`]}`)
+	write("current", `{"type": "helm", "specs": [`+chart("1.0.0")+`, `+chart("1.2.0")+`]}`)
+	write("static", `{"type": "jsonschema", "specs": [{"schema": "schema.json"}]}`)
+
+	const all = "libs/*/*.libsonnet-gen.json"
+	stdout, stderr, err := run(t, "outdated", "--config", all, "--json")
+	require.NoError(t, err, stderr)
+	var rows []map[string]string
+	require.NoError(t, json.Unmarshal([]byte(stdout), &rows))
+	assert.Equal(t, []map[string]string{
+		{"name": "behind", "current": "1.1.0", "latest": "1.2.0", "status": "outdated"},
+		{"name": "current", "current": "1.2.0", "latest": "1.2.0", "status": "up-to-date"},
+		{"name": "static", "current": "", "latest": "", "status": "not-updatable"},
+	}, rows, "sorted by name; no manifest needed")
+
+	stdout, _, err = run(t, "outdated", "-c", "libs/current/current.libsonnet-gen.json", "-c", "libs/static/static.libsonnet-gen.json", "--exit-code")
+	require.NoError(t, err)
+	assert.Contains(t, stdout, "current  1.2.0    1.2.0   up-to-date")
+	assert.NotContains(t, stdout, "behind")
+	_, _, err = run(t, "outdated", "--config", all, "--exit-code")
+	require.ErrorContains(t, err, "outdated")
+
+	_, _, err = run(t, "outdated", "--config", all, "behind")
+	require.ErrorContains(t, err, "--config already selects the libraries")
+	_, _, err = run(t, "outdated", "--config", all, "--manifest", "libsonnet-gen.json")
+	require.ErrorContains(t, err, "mutually exclusive")
+	_, _, err = run(t, "outdated", "--config", "libs/nope/*.libsonnet-gen.json")
+	require.ErrorContains(t, err, "no such file")
+
+	write("broken", `{"type": "helm"}`)
+	_, _, err = run(t, "outdated", "--config", all)
+	require.ErrorContains(t, err, "either specs or specGenerator must be set")
+	assert.NoFileExists(t, filepath.Join(root, lock.FileName), "outdated writes nothing")
 }

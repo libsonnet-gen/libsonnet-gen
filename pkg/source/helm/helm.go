@@ -12,11 +12,11 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/chart"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/registry"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/repo"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/chart"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/registry"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/repo"
 )
 
 // Source identifies a chart.

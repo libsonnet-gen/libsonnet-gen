@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/crd"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/swagger"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/crd"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/swagger"
 )
 
 func TestLoader_SingleCRD(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 
 	"github.com/sebdah/goldie/v2"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/writer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/writer"
 )
 
 // assertRender verifies that the rendered Type matches the golden file.

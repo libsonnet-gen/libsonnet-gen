@@ -11,6 +11,10 @@ libs/list:
 libs/all: build
 	@scripts/generate-all-libs.sh $(BINARY) $(LIBS_DIR) $(LIBS_PARALLEL)
 
+## List the libraries in $(LIBS_DIR) behind their upstream versions (set GITHUB_TOKEN)
+libs/outdated: build
+	@$(BINARY) outdated --config '$(LIBS_DIR)/*/*.libsonnet-gen.json'
+
 ## Generate the library libs/<name> from libs/<name>/<name>.libsonnet-gen.json
 libs/%: build FORCE
 	$(BINARY) generate --config $(LIBS_DIR)/$*/$*.libsonnet-gen.json $(VERSIONS)
@@ -23,4 +27,4 @@ docs/%: FORCE
 # the library directory exists.
 FORCE:
 
-.PHONY: libs/list libs/all FORCE
+.PHONY: libs/list libs/all libs/outdated FORCE

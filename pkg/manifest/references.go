@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
 // kind of a local reference.

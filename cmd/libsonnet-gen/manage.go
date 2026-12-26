@@ -6,20 +6,25 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"text/tabwriter"
 
 	"github.com/mdobak/go-xerrors"
+	"github.com/samber/lo"
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/install"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/lock"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest/infer"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/version"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/discovery"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/install"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/lock"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest/infer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/version"
 )
 
 // loadManifest finds and loads a valid manifest and returns its bytes.
@@ -206,8 +211,14 @@ func outdatedCommand(st streams) *cli.Command {
 		Name:      "outdated",
 		Usage:     "list libraries behind their upstream versions (read-only)",
 		ArgsUsage: "[name...]",
+		Description: `Checks the libraries of ` + manifest.FileName + `, or with --config the given
+<name>.libsonnet-gen.json files. Versions come from Helm repositories and
+registries, spec generators, and the tags of the GitHub repositories that
+crds, openapi and schema URLs point at. Set GITHUB_TOKEN to raise the GitHub
+API rate limit.`,
 		Flags: append([]cli.Flag{
 			manifestFlag(),
+			&cli.StringSliceFlag{Name: "config", Aliases: []string{"c"}, Usage: "check this library file instead of the manifest; repeatable, may be a glob such as 'libs/*/*.libsonnet-gen.json'"},
 			&cli.BoolFlag{Name: "json", Usage: "print a JSON array instead of a table"},
 			&cli.BoolFlag{Name: "exit-code", Usage: "exit 1 when a library is outdated, missing versions or failed"},
 		}, helmAuthFlags(false)...),
@@ -220,25 +231,22 @@ func runOutdated(ctx context.Context, c *cli.Command, st streams) error {
 	if err != nil {
 		return err
 	}
-	m, _, err := loadManifest(c)
+	opts := install.OutdatedOptions{HelmAuth: auth, Releases: discovery.NewReleaseLister()}
+	var checks []func() []install.Row
+	if files := c.StringSlice("config"); len(files) > 0 {
+		checks, err = checkFiles(ctx, c, files, opts)
+	} else {
+		checks, err = checkManifest(ctx, c, opts)
+	}
 	if err != nil {
 		return err
 	}
-	libs, err := selectNames(m, c.Args().Slice())
-	if err != nil {
-		return err
-	}
-	lk, err := lock.Read(m.Root)
-	if err != nil {
-		return err
-	}
-	rows := make([]install.Row, 0, len(libs))
-	for _, l := range libs {
-		row := install.Outdated(ctx, m, lk, l, auth)
+
+	rows := runChecks(checks)
+	for _, row := range rows {
 		if row.Error != "" {
-			slog.Error("cannot list versions", slog.String("library", l.Name), slog.String("error", row.Error))
+			slog.Error("cannot list versions", slog.String("library", row.Name), slog.String("error", row.Error))
 		}
-		rows = append(rows, row)
 	}
 	if err := printRows(st, rows, c.Bool("json")); err != nil {
 		return err
@@ -249,6 +257,87 @@ func runOutdated(ctx context.Context, c *cli.Command, st streams) error {
 		return xerrors.Message("some libraries are outdated")
 	}
 	return nil
+}
+
+// checkManifest returns a check for every selected library of the manifest.
+func checkManifest(ctx context.Context, c *cli.Command, opts install.OutdatedOptions) ([]func() []install.Row, error) {
+	m, _, err := loadManifest(c)
+	if err != nil {
+		return nil, err
+	}
+	libs, err := selectNames(m, c.Args().Slice())
+	if err != nil {
+		return nil, err
+	}
+	lk, err := lock.Read(m.Root)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(libs, func(l *manifest.Library, _ int) func() []install.Row {
+		return func() []install.Row { return install.Outdated(ctx, m.Root, lk, l, opts) }
+	}), nil
+}
+
+// checkFiles returns a check for every library file matching patterns, sorted
+// by library name.
+func checkFiles(ctx context.Context, c *cli.Command, patterns []string, opts install.OutdatedOptions) ([]func() []install.Row, error) {
+	if c.String("manifest") != "" {
+		return nil, xerrors.Message("--config and --manifest are mutually exclusive")
+	}
+	if c.Args().Present() {
+		return nil, xerrors.Messagef("unexpected arguments %q: --config already selects the libraries", c.Args().Slice())
+	}
+	var files []string
+	for _, p := range patterns {
+		matches, err := filepath.Glob(p)
+		if err != nil {
+			return nil, xerrors.Newf("--config %q: %w", p, err)
+		}
+		if len(matches) == 0 {
+			return nil, xerrors.Messagef("--config %q: no such file", p)
+		}
+		files = append(files, matches...)
+	}
+	var libs []*manifest.Library
+	var errs error
+	for _, f := range lo.Uniq(files) {
+		cfg, err := config.Load(f)
+		if err != nil {
+			errs = xerrors.Append(errs, err)
+			continue
+		}
+		libs = append(libs, &manifest.Library{Name: cfg.LibName, Config: cfg})
+	}
+	if errs != nil {
+		return nil, errs
+	}
+	slices.SortStableFunc(libs, func(a, b *manifest.Library) int { return strings.Compare(a.Name, b.Name) })
+	return lo.Map(libs, func(l *manifest.Library, _ int) func() []install.Row {
+		return func() []install.Row { return install.Outdated(ctx, l.Config.Dir, &lock.Lock{}, l, opts) }
+	}), nil
+}
+
+// outdatedJobs is the number of libraries checked at the same time.
+const outdatedJobs = 8
+
+// runChecks runs checks in parallel and returns their rows in order.
+func runChecks(checks []func() []install.Row) []install.Row {
+	results := make([][]install.Row, len(checks))
+	sem := make(chan struct{}, outdatedJobs)
+	var wg sync.WaitGroup
+	for i, check := range checks {
+		wg.Go(func() {
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			results[i] = check()
+		})
+	}
+	wg.Wait()
+	rows := []install.Row{}
+	for _, r := range results {
+		rows = append(rows, r...)
+	}
+	return rows
 }
 
 func printRows(st streams, rows []install.Row, asJSON bool) error {
@@ -263,7 +352,11 @@ func printRows(st streams, rows []install.Row, asJSON bool) error {
 	tw := tabwriter.NewWriter(st.out, 0, 4, 2, ' ', 0)
 	fmt.Fprintln(tw, "NAME\tCURRENT\tLATEST\tSTATUS")
 	for _, r := range rows {
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.Name, dash(r.Current), dash(r.Latest), r.Status)
+		name := r.Name
+		if r.Source != "" {
+			name += " (" + r.Source + ")"
+		}
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", name, dash(r.Current), dash(r.Latest), r.Status)
 	}
 	return tw.Flush()
 }

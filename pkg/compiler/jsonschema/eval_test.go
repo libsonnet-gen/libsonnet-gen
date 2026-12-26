@@ -9,8 +9,8 @@ import (
 	jsv "github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/jsonschema"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/writer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/jsonschema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/writer"
 )
 
 // compileString compiles a JSON schema given as a string into a formatted

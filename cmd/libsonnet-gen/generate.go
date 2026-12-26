@@ -9,10 +9,10 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/pipeline"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/pipeline"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
 )
 
 func generateCommand(st streams) *cli.Command {

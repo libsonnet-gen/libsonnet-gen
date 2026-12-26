@@ -8,9 +8,9 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/install"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/manifest"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/version"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/install"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/manifest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/version"
 )
 
 func installCommand(st streams) *cli.Command {

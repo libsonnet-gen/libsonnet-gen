@@ -4,7 +4,7 @@ package version
 import "runtime/debug"
 
 // Version is set at build time via
-// -ldflags "-X github.com/thisisibrahimd/libsonnet-gen/pkg/version.Version=v1.2.3".
+// -ldflags "-X github.com/libsonnet-gen/libsonnet-gen/pkg/version.Version=v1.2.3".
 // When unset, the module version recorded by `go install` is used.
 var Version = ""
 

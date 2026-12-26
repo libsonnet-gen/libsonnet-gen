@@ -5,7 +5,7 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
 // Loader parses raw spec data into Definitions. It is implemented by

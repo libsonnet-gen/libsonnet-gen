@@ -10,10 +10,10 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/kubernetes/model"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/kubernetes/render"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/library"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/swagger"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/kubernetes/model"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/kubernetes/render"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/library"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/swagger"
 )
 
 // Options describe the generated library.

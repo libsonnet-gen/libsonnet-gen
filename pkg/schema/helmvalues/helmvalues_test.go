@@ -9,11 +9,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/jsonschema"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/chart"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/helmtest"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/writer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/jsonschema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/chart"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/helmtest"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/writer"
 )
 
 // compileChart compiles the values schema of c into a formatted library.

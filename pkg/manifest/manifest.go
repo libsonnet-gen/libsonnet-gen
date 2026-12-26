@@ -16,14 +16,14 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
 )
 
 // FileName is the name of the manifest. Its directory is the project root.
 const FileName = "libsonnet-gen.json"
 
 // SchemaURL is the published JSON Schema of the manifest.
-const SchemaURL = "https://raw.githubusercontent.com/thisisibrahimd/libsonnet-gen/main/schema/libsonnet-gen.schema.json"
+const SchemaURL = "https://raw.githubusercontent.com/libsonnet-gen/libsonnet-gen/main/schema/libsonnet-gen.schema.json"
 
 // ErrNotFound is returned by Find when no manifest exists.
 var ErrNotFound = xerrors.Message("no " + FileName + " found")

@@ -12,7 +12,7 @@ unreleasedDir: unreleased
 versionExt: md
 versionFormat: '## {{.Version}} - {{.Time.Format "2006-01-02"}}'
 kindFormat: '### {{.Kind}}'
-changeFormat: '* {{.Body}}{{if .Custom.PR}} ([#{{.Custom.PR}}](https://github.com/thisisibrahimd/libsonnet-gen/pull/{{.Custom.PR}})){{end}}'
+changeFormat: '* {{.Body}}{{if .Custom.PR}} ([#{{.Custom.PR}}](https://github.com/libsonnet-gen/libsonnet-gen/pull/{{.Custom.PR}})){{end}}'
 custom:
   - key: PR
     label: Pull request number (optional)

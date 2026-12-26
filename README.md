@@ -22,22 +22,22 @@ it comes from flags (`generate <type> -o DIR`) or from a library file
 ### Docker
 
 ```bash
-docker pull ghcr.io/thisisibrahimd/libsonnet-gen:<version>
+docker pull ghcr.io/libsonnet-gen/libsonnet-gen:<version>
 ```
 
 ### Binary release
 
-Download pre-built binaries from [GitHub Releases](https://github.com/thisisibrahimd/libsonnet-gen/releases):
+Download pre-built binaries from [GitHub Releases](https://github.com/libsonnet-gen/libsonnet-gen/releases):
 
 ```bash
-curl -sL https://github.com/thisisibrahimd/libsonnet-gen/releases/latest/download/libsonnet-gen_linux_x86_64.tar.gz | tar xz
+curl -sL https://github.com/libsonnet-gen/libsonnet-gen/releases/latest/download/libsonnet-gen_linux_x86_64.tar.gz | tar xz
 sudo mv libsonnet-gen /usr/local/bin/
 ```
 
 ### From source
 
 ```bash
-go install github.com/thisisibrahimd/libsonnet-gen@latest
+go install github.com/libsonnet-gen/libsonnet-gen@latest
 ```
 
 ## Quick start
@@ -241,7 +241,7 @@ single version written straight into `output`.
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/thisisibrahimd/libsonnet-gen/main/schema/libsonnet-gen.schema.json",
+  "$schema": "https://raw.githubusercontent.com/libsonnet-gen/libsonnet-gen/main/schema/libsonnet-gen.schema.json",
   "libraries": {
     "cert-manager": {
       "output": "lib/cert-manager",
@@ -342,6 +342,7 @@ libsonnet-gen add petstore https://petstore3.swagger.io/api/v3/openapi.json --in
 libsonnet-gen add golangci https://golangci-lint.run/jsonschema/golangci.jsonschema.json --dry-run
 libsonnet-gen remove podinfo                 # entry, lock entry and generated files (user files stay)
 libsonnet-gen outdated [--json] [--exit-code]
+libsonnet-gen outdated --config 'libs/*/*.libsonnet-gen.json'   # library files instead of the manifest
 libsonnet-gen update [name...]               # bump versions pinned in the manifest, then install
 ```
 
@@ -363,7 +364,14 @@ stable release and installs the changed libraries; a library that fails keeps
 its previous values. Discovered versions and charts without a `version` are
 pinned in the lock instead: refresh them with `install --refresh`.
 `outdated` reports each library's current and newest version without writing
-anything; `--exit-code` fails when something is outdated.
+anything; `--exit-code` fails when something is outdated. With `--config`
+(repeatable, globs allowed) it checks `<name>.libsonnet-gen.json` files and
+needs no manifest. For `crds`, `openapi` and `schema` URLs the versions come
+from the URLs themselves and the tags of the GitHub repositories they point at,
+or its release branches when no tag matches (`release-1.35`). A library that
+reads several repositories gets a row for each. Prereleases are ignored. Set
+`GITHUB_TOKEN` when checking many libraries. `update` does not change versions
+in URLs.
 
 ## Helm charts
 

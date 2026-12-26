@@ -15,8 +15,8 @@ import (
 
 	jsv "github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema"
 )
 
 // MaxDepth bounds how deeply nested property helpers are generated. Deeper

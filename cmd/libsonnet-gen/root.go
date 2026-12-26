@@ -12,7 +12,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/version"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/version"
 )
 
 // NewRootCommand returns the libsonnet-gen CLI.

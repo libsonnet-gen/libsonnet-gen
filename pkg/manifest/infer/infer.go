@@ -14,11 +14,11 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/discovery"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/schema/crd"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/discovery"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/schema/crd"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
 // Flags are the entry settings given on the command line. Flag names equal

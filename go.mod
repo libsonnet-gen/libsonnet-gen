@@ -1,4 +1,4 @@
-module github.com/thisisibrahimd/libsonnet-gen
+module github.com/libsonnet-gen/libsonnet-gen
 
 go 1.26.6
 

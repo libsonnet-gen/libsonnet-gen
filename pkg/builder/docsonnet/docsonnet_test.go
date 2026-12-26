@@ -6,7 +6,7 @@ import (
 
 	"github.com/sebdah/goldie/v2"
 
-	j "github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
+	j "github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
 )
 
 // assertRender verifies that the rendered Type matches the golden file.

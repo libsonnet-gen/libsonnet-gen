@@ -6,10 +6,10 @@ import (
 	"path"
 	"path/filepath"
 
-	j "github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
-	d "github.com/thisisibrahimd/libsonnet-gen/pkg/builder/docsonnet"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/compiler/kubernetes/model"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/library"
+	j "github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
+	d "github.com/libsonnet-gen/libsonnet-gen/pkg/builder/docsonnet"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/compiler/kubernetes/model"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/library"
 )
 
 // Names of the files of the generated tree.

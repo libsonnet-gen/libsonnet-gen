@@ -3,7 +3,7 @@ package builder
 import (
 	"testing"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/writer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/writer"
 )
 
 func TestIsIdentifier(t *testing.T) {

@@ -15,13 +15,13 @@ import (
 
 	"github.com/mdobak/go-xerrors"
 
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/config"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/discovery"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/library"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/fetch"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/source/helm/credentials"
-	"github.com/thisisibrahimd/libsonnet-gen/pkg/writer"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/discovery"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/library"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/writer"
 )
 
 // Options for config-driven generation.

@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	j "github.com/thisisibrahimd/libsonnet-gen/pkg/builder"
+	j "github.com/libsonnet-gen/libsonnet-gen/pkg/builder"
 )
 
 func TestSuperRef(t *testing.T) {
