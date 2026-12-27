@@ -12,6 +12,7 @@ make test                              # go test ./...
 make libs/<name>                       # build, then generate libs/<name>/<name>.libsonnet-gen.json
 make libs/<name> VERSIONS="1.27.0"     # regenerate specific versions only
 make libs/outdated                     # list the libraries in libs/ behind upstream (set GITHUB_TOKEN)
+make libs/update                       # update libraries and per-library locks (set GITHUB_TOKEN)
 make libs/all                          # regenerate every library (LIBS_PARALLEL=4)
 make test/golden                       # regenerate golden fixtures (jsonschema + kubernetes compilers)
 make changelog/preview                 # release notes of the next version
@@ -25,7 +26,7 @@ make release/notes PRERELEASE=alpha.1  # write .changes/<version>.md, then commi
   - `helm --chart <name|oci://...|.tgz|dir> [--repo url|name] [--version v] [--schema-mode auto|schema|infer|merge]` (+ helm auth flags)
 - `libsonnet-gen init` writes an empty `libsonnet-gen.json` (never overwrites); `libsonnet-gen validate [--manifest F]` checks it offline and read-only.
 - `libsonnet-gen install [name...] [--manifest F] [--jobs N] [--refresh] [--check | --frozen] [--force]` generates every manifest library and keeps `libsonnet-gen.lock` in sync.
-- `libsonnet-gen add <name> <source> [--type T] [-o DIR] [generate <type> flags] [--crd-path] [--no-install] [--dry-run]`, `remove <name>... [--keep-files]`, `update [name...]` (bump pinned versions), `outdated [name... | --config F...] [--json] [--exit-code]` (`--config`: library files or globs instead of the manifest; GitHub URLs are compared with the repository's tags, see `pkg/discovery/release.go`). Manifest edits go through `pkg/manifest` `AddEntry`/`RemoveEntry`/`SetValue` + `Save` (byte-offset, format-preserving, validated, atomic).
+- `libsonnet-gen add <name> <source> [--type T] [-o DIR] [generate <type> flags] [--crd-path] [--no-install] [--dry-run]`, `remove <name>... [--keep-files]`, `update [name... | --config F...]` (bump pinned versions; `--config` patches GitHub URLs and adds new minor targets, then writes a per-library lock), `outdated [name... | --config F...] [--json] [--exit-code]` (`--config`: library files or globs instead of the manifest; GitHub URLs are compared with the repository's tags, see `pkg/discovery/release.go`). Manifest edits go through `pkg/manifest` `AddEntry`/`RemoveEntry`/`SetValue` + `Save`; standalone configs use `SetJSONValue`/`PrependJSONValue` + `config.Save` (byte-offset, format-preserving, validated, atomic).
 - Nothing is written to stdout.
 - `--debug`, `--log-format json`; logs go to stderr.
 - `generate --config` is required and must name `<name>.libsonnet-gen.json`; the file name is the library name. `output` and relative paths are relative to the config file's directory, not cwd.

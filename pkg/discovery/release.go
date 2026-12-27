@@ -46,18 +46,34 @@ type Release struct {
 // version. Prereleases (1.2.3-rc.1) are not versions; 8.2.0-2.1.1 is.
 var versionSegment = regexp.MustCompile(`^((?:.*?[^A-Za-z0-9.])??)v?(\d+(?:\.\d+)+(?:-\d+(?:\.\d+)+)*)$`)
 
+// TargetReleases returns the GitHub releases in one target, one per series
+// with its newest version, ordered by series.
+func TargetReleases(t *config.Target) []Release {
+	newest := map[Series]string{}
+	for _, u := range slices.Concat(t.Crds, t.Openapi, []string{t.Schema}) {
+		r, ok := parseRelease(u)
+		if !ok {
+			continue
+		}
+		if v, seen := newest[r.Series]; !seen || CompareVersions(r.Version, v) > 0 {
+			newest[r.Series] = r.Version
+		}
+	}
+	releases := make([]Release, 0, len(newest))
+	for s, v := range newest {
+		releases = append(releases, Release{Series: s, Version: v})
+	}
+	slices.SortFunc(releases, func(a, b Release) int { return cmp.Compare(a.Series.Name(), b.Series.Name()) })
+	return releases
+}
+
 // Releases returns the GitHub releases that the URLs in cfg.Specs point at,
 // one per series with its newest version, ordered by series. URLs outside
 // GitHub or without a version in their ref are ignored.
 func Releases(cfg *config.Config) []Release {
 	newest := map[Series]string{}
 	for i := range cfg.Specs {
-		t := &cfg.Specs[i]
-		for _, u := range slices.Concat(t.Crds, t.Openapi, []string{t.Schema}) {
-			r, ok := parseRelease(u)
-			if !ok {
-				continue
-			}
+		for _, r := range TargetReleases(&cfg.Specs[i]) {
 			if v, seen := newest[r.Series]; !seen || CompareVersions(r.Version, v) > 0 {
 				newest[r.Series] = r.Version
 			}
@@ -69,6 +85,12 @@ func Releases(cfg *config.Config) []Release {
 	}
 	slices.SortFunc(releases, func(a, b Release) int { return cmp.Compare(a.Series.Name(), b.Series.Name()) })
 	return releases
+}
+
+// ReleaseFromURL reads the repository and version from a GitHub file,
+// release asset, or doc.crds.dev URL.
+func ReleaseFromURL(uri string) (Release, bool) {
+	return parseRelease(uri)
 }
 
 // parseRelease reads repository and version from the URL of a file in a
@@ -119,6 +141,45 @@ func parseRelease(uri string) (Release, bool) {
 	return Release{}, false
 }
 
+// RewriteRelease replaces the version in a GitHub file, release asset or
+// doc.crds.dev URL, preserving the repository, ref prefix and optional "v".
+func RewriteRelease(uri, newVersion string) (string, bool) {
+	r, ok := parseRelease(uri)
+	if !ok {
+		return uri, false
+	}
+	u, err := url.Parse(uri)
+	if err != nil {
+		return uri, false
+	}
+	parts := rewriteReleaseParts(u.Host, strings.Split(strings.Trim(u.Path, "/"), "/"), r.Version, newVersion)
+	u.Path = "/" + strings.Join(parts, "/")
+	u.RawPath = ""
+	return u.String(), true
+}
+
+func rewriteReleaseParts(host string, parts []string, oldVersion, newVersion string) []string {
+	if host == "doc.crds.dev" {
+		repo, tag, _ := strings.Cut(parts[3], "@")
+		parts[3] = repo + "@" + strings.Replace(tag, oldVersion, newVersion, 1)
+		return parts
+	}
+	start := 2 // raw.githubusercontent.com/<owner>/<repo>/<ref>/...
+	if host == "github.com" {
+		start = 3 // /raw/<ref>/...
+	}
+	if host == "github.com" && parts[2] == "releases" {
+		start = 4 // /releases/download/<tag>/...
+	}
+	for i := start; i < len(parts)-1; i++ {
+		if versionSegment.MatchString(parts[i]) {
+			parts[i] = strings.Replace(parts[i], oldVersion, newVersion, 1)
+			break
+		}
+	}
+	return parts
+}
+
 // CompareVersions compares the versions of a series number by number.
 func CompareVersions(a, b string) int {
 	return slices.Compare(versionNumbers(a), versionNumbers(b))
@@ -133,6 +194,21 @@ func versionNumbers(v string) []uint64 {
 	return numbers
 }
 
+// VersionDepth is the number of numeric components in v.
+func VersionDepth(v string) int {
+	return len(versionNumbers(v))
+}
+
+// SameMinor reports whether two versions have the same major and minor
+// components. Versions with fewer than two components must be identical.
+func SameMinor(a, b string) bool {
+	na, nb := versionNumbers(a), versionNumbers(b)
+	if len(na) < 2 || len(nb) < 2 {
+		return CompareVersions(a, b) == 0
+	}
+	return na[0] == nb[0] && na[1] == nb[1]
+}
+
 // ReleaseLister finds the newest versions of series.
 type ReleaseLister struct {
 	APIBaseURL string
@@ -144,17 +220,16 @@ func NewReleaseLister() *ReleaseLister {
 	return &ReleaseLister{APIBaseURL: "https://api.github.com", Client: fetch.Default()}
 }
 
-// Latest returns the newest version in the series of r among the repository's
-// tags or, if no tag belongs to the series, its branches. Only versions with
-// as many numbers as r.Version count, so that 1.35 is not compared with
-// 1.35.2. It returns "" when the repository has no such ref.
-func (l *ReleaseLister) Latest(ctx context.Context, r Release) (string, error) {
+// List returns every version in the series of r, newest first. Tags are
+// preferred; branches are listed only when no tag belongs to the series. Only
+// versions with as many numbers as r.Version count.
+func (l *ReleaseLister) List(ctx context.Context, r Release) ([]string, error) {
 	for _, kind := range []string{"tags", "heads"} {
 		refs, err := l.refs(ctx, r.Series, kind)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
-		latest := ""
+		var versions []string
 		for _, ref := range refs {
 			rest, ok := strings.CutPrefix(ref, r.Series.Prefix)
 			if !ok {
@@ -164,15 +239,24 @@ func (l *ReleaseLister) Latest(ctx context.Context, r Release) (string, error) {
 			if len(m) == 0 || m[1] != "" || len(versionNumbers(m[2])) != len(versionNumbers(r.Version)) {
 				continue
 			}
-			if latest == "" || CompareVersions(m[2], latest) > 0 {
-				latest = m[2]
-			}
+			versions = append(versions, m[2])
 		}
-		if latest != "" {
-			return latest, nil
+		slices.SortFunc(versions, func(a, b string) int { return CompareVersions(b, a) })
+		if len(versions) > 0 {
+			return slices.Compact(versions), nil
 		}
 	}
-	return "", nil
+	return nil, nil
+}
+
+// Latest returns the newest version in the series of r. It returns "" when
+// the repository has no such ref.
+func (l *ReleaseLister) Latest(ctx context.Context, r Release) (string, error) {
+	versions, err := l.List(ctx, r)
+	if err != nil || len(versions) == 0 {
+		return "", err
+	}
+	return versions[0], nil
 }
 
 // refs lists the names of the tags or heads that may belong to s.

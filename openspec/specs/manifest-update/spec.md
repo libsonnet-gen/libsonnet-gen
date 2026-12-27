@@ -17,6 +17,27 @@
 - **WHEN** `update redis` runs and `k8s` also pins an older version
 - **THEN** `k8s` keeps its manifest values, lock entry and files
 
+### Requirement: Standalone library files
+With `--config <file>` (repeatable, globs allowed), `update` SHALL edit `<name>.libsonnet-gen.json` files instead of the manifest. For versioned GitHub and `doc.crds.dev` URLs, each target SHALL move to the newest patch in its major/minor series. When the newest current target has a newer minor or major release, `update` SHALL prepend a new target and retain existing targets. Unrelated JSON formatting SHALL remain unchanged.
+
+#### Scenario: Patch and minor releases
+- **WHEN** a config has targets `1.19.1` and `1.18.3`, and upstream offers `1.19.2`, `1.18.4` and `1.20.0`
+- **THEN** the targets become `1.20.0`, `1.19.2` and `1.18.4`
+
+### Requirement: Standalone update atomicity
+A successful standalone update SHALL regenerate the library and write `libsonnet-gen.lock` beside its config. A failed update SHALL restore the previous config and lock while other selected libraries continue.
+
+#### Scenario: Missing source at the new version
+- **WHEN** a newly discovered target's source URL does not exist
+- **THEN** that library's config and lock remain unchanged and the command reports the failure
+
+### Requirement: Upstream source inventory
+Standalone updates SHALL validate configured sources by generating from them. They SHALL warn when a release has unlisted JSON/YAML assets or when the same directory of a raw GitHub ref has unlisted JSON/YAML files. Failure to list this additional inventory SHALL be logged as a warning without blocking an otherwise valid update.
+
+#### Scenario: New release asset
+- **WHEN** the new upstream release contains `cert-manager.yaml` but the config lists only `cert-manager.crds.yaml`
+- **THEN** the update succeeds and logs the unlisted asset as a warning
+
 ### Requirement: Floating versions are install --refresh
 `update` SHALL NOT re-resolve floating versions. A library with nothing pinned in the manifest SHALL be reported as `nothing pinned; use install --refresh` and MUST NOT make the command fail.
 

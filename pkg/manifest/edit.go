@@ -310,50 +310,93 @@ func arrayElems(data []byte, i int) ([][2]int, error) {
 	}
 }
 
-// SetValue replaces the value at path below "libraries" with value. A path
-// element "[n]" selects an array element.
-func SetValue(data []byte, path []string, value any) ([]byte, error) {
-	top, _, err := libraries(data)
-	if err != nil {
-		return nil, err
+// valueSpan returns the value at path. A path element "[n]" selects an
+// array element.
+func valueSpan(data []byte, path []string) (start, end, indentAt int, err error) {
+	if len(path) == 0 {
+		return 0, 0, 0, xerrors.Message("empty path")
 	}
-	start, end, indentAt := top.open, top.close+1, top.open
+	top, err := scanObject(data, 0)
+	if err != nil {
+		return 0, 0, 0, err
+	}
+	start, end, indentAt = top.open, top.close+1, top.open
 	for i, key := range path {
 		where := strings.Join(path[:i+1], ".")
 		if n, ok := strings.CutPrefix(key, "["); ok {
 			var idx int
 			if _, err := fmt.Sscanf(n, "%d]", &idx); err != nil {
-				return nil, xerrors.Messagef("bad index in %s", where)
+				return 0, 0, 0, xerrors.Messagef("bad index in %s", where)
 			}
 			elems, err := arrayElems(data, start)
 			if err != nil {
-				return nil, err
+				return 0, 0, 0, err
 			}
 			if idx < 0 || idx >= len(elems) {
-				return nil, xerrors.Messagef("%s not found", where)
+				return 0, 0, 0, xerrors.Messagef("%s not found", where)
 			}
 			start, end, indentAt = elems[idx][0], elems[idx][1], elems[idx][0]
 			continue
 		}
 		o, err := scanObject(data, start)
 		if err != nil {
-			return nil, err
+			return 0, 0, 0, err
 		}
 		k, ok := o.find(key)
 		if !ok {
-			return nil, xerrors.Messagef("%s not found", where)
+			return 0, 0, 0, xerrors.Messagef("%s not found", where)
 		}
 		m := o.members[k]
 		start, end, indentAt = m.valStart, m.valEnd, m.keyStart
 	}
-	if len(path) == 0 {
-		return nil, xerrors.Message("empty path")
+	return start, end, indentAt, nil
+}
+
+// SetJSONValue replaces the value at path in a JSON document, preserving the
+// formatting of everything around it.
+func SetJSONValue(data []byte, path []string, value any) ([]byte, error) {
+	start, end, indentAt, err := valueSpan(data, path)
+	if err != nil {
+		return nil, err
 	}
 	text, err := marshal(data, value, lineIndent(data, indentAt))
 	if err != nil {
 		return nil, err
 	}
 	return splice(data, start, end, text), nil
+}
+
+// SetValue replaces the value at path below "libraries" with value.
+func SetValue(data []byte, path []string, value any) ([]byte, error) {
+	return SetJSONValue(data, append([]string{"libraries"}, path...), value)
+}
+
+// PrependJSONValue inserts value at the beginning of the array at path,
+// preserving the array's formatting and every existing element.
+func PrependJSONValue(data []byte, path []string, value any) ([]byte, error) {
+	start, _, _, err := valueSpan(data, path)
+	if err != nil {
+		return nil, err
+	}
+	elems, err := arrayElems(data, start)
+	if err != nil {
+		return nil, err
+	}
+	if len(elems) == 0 {
+		return nil, xerrors.Message("cannot prepend to an empty array")
+	}
+	first := elems[0][0]
+	indent := lineIndent(data, first)
+	text, err := marshal(data, value, indent)
+	if err != nil {
+		return nil, err
+	}
+	sep := ", "
+	if indent != "" || bytes.Contains(data[start:first], []byte("\n")) {
+		sep = "," + newline(data) + indent
+	}
+	text = append(text, sep...)
+	return splice(data, first, first, text), nil
 }
 
 // Save validates data as the manifest at file and replaces the file
