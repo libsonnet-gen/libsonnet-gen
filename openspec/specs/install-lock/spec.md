@@ -13,13 +13,6 @@ The lock SHALL be written as `libsonnet-gen.lock` next to `libsonnet-gen.json`, 
 - **WHEN** `install` succeeds in a project without a lock
 - **THEN** `<root>/libsonnet-gen.lock` is created
 
-### Requirement: Standalone library locks
-When `update --config` updates a standalone library file, its lock SHALL be written as `libsonnet-gen.lock` beside that file and contain only that library. Updating one library MUST NOT change another library's config or lock.
-
-#### Scenario: Independent update pull requests
-- **WHEN** two libraries in sibling directories have their own configs and locks
-- **THEN** updating the first library changes only its generated files, config and lock
-
 ### Requirement: Lock contents
 For each library, the lock SHALL record:
 - its `output`;

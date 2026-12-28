@@ -47,10 +47,13 @@ func runUpdateFiles(ctx context.Context, c *cli.Command, patterns []string, auth
 			}
 			continue
 		}
-		updates[i] = update
 		for _, warning := range update.Warnings {
 			slog.Warn("upstream source check", slog.String("library", update.Name), slog.String("warning", warning))
 		}
+		if len(update.Changes) == 0 {
+			continue
+		}
+		updates[i] = update
 	}
 
 	for i, update := range updates {

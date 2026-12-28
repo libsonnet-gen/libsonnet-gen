@@ -113,6 +113,126 @@ func TestPlanLibraryUpdateReleaseBranch(t *testing.T) {
 	assert.Contains(t, string(update.Data), "release-1.36/api/openapi-spec/v3")
 }
 
+func TestPlanLibraryUpdateMixedTagStyle(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/o/r/git/matching-refs/tags":
+			fmt.Fprint(w, `[{"ref":"refs/tags/v1.9.0"},{"ref":"refs/tags/1.10.1"}]`)
+		case "/repos/o/r/releases/tags/1.10.1":
+			fmt.Fprint(w, `{"assets":[]}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(server.Close)
+	lister := &discovery.ReleaseLister{APIBaseURL: server.URL, Client: fetch.Default()}
+	data := []byte(`{"specs":[{"output":"1.9.0","crds":["https://github.com/o/r/releases/download/v1.9.0/crds.yaml"]}]}`)
+	cfg, err := config.Parse(data)
+	require.NoError(t, err)
+	update, err := PlanLibraryUpdate(t.Context(), "app.libsonnet-gen.json", data, cfg, lister)
+	require.NoError(t, err)
+	require.NotNil(t, update)
+	assert.Equal(t, "1.10.1", update.Config.Specs[0].Output)
+	assert.Equal(t, "https://github.com/o/r/releases/download/1.10.1/crds.yaml", update.Config.Specs[0].Crds[0])
+}
+
+func TestPlanLibraryUpdateInventoryFailure(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/repos/o/r/git/matching-refs/tags" {
+			fmt.Fprint(w, `[{"ref":"refs/tags/v1.0.1"},{"ref":"refs/tags/v1.0.0"}]`)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	t.Cleanup(server.Close)
+	lister := &discovery.ReleaseLister{APIBaseURL: server.URL, Client: fetch.New()}
+	data := []byte(`{"specs":[{"output":"1.0.0","crds":["https://github.com/o/r/releases/download/v1.0.0/crds.yaml"]}]}`)
+	cfg, err := config.Parse(data)
+	require.NoError(t, err)
+	update, err := PlanLibraryUpdate(t.Context(), "app.libsonnet-gen.json", data, cfg, lister)
+	require.NoError(t, err)
+	require.NotNil(t, update)
+	require.Len(t, update.Warnings, 1)
+	assert.Contains(t, update.Warnings[0], "cannot check for unlisted upstream files")
+}
+
+func TestPlanLibraryUpdateMultiSource(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/fluxcd/source-controller/git/matching-refs/tags":
+			fmt.Fprint(w, `[{"ref":"refs/tags/v1.6.3"},{"ref":"refs/tags/v1.6.2"}]`)
+		case "/repos/fluxcd/kustomize-controller/git/matching-refs/tags":
+			fmt.Fprint(w, `[{"ref":"refs/tags/v1.7.0"},{"ref":"refs/tags/v1.6.1"}]`)
+		case "/repos/fluxcd/source-controller/releases/tags/v1.6.3",
+			"/repos/fluxcd/kustomize-controller/releases/tags/v1.6.1":
+			fmt.Fprint(w, `{"assets":[]}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(server.Close)
+	lister := &discovery.ReleaseLister{APIBaseURL: server.URL, Client: fetch.Default()}
+	data := []byte(`{"specs":[{"output":"2.6.4","crds":[
+		"https://github.com/fluxcd/source-controller/releases/download/v1.6.2/source-controller.crds.yaml",
+		"https://github.com/fluxcd/kustomize-controller/releases/download/v1.6.1/kustomize-controller.crds.yaml"
+	]}]}`)
+	cfg, err := config.Parse(data)
+	require.NoError(t, err)
+	update, err := PlanLibraryUpdate(t.Context(), "fluxcd.libsonnet-gen.json", data, cfg, lister)
+	require.NoError(t, err)
+	require.NotNil(t, update)
+	require.Len(t, update.Config.Specs, 1, "no umbrella target is invented")
+	assert.Equal(t, "2.6.4", update.Config.Specs[0].Output)
+	assert.Equal(t, "https://github.com/fluxcd/source-controller/releases/download/v1.6.3/source-controller.crds.yaml", update.Config.Specs[0].Crds[0])
+	assert.Equal(t, "https://github.com/fluxcd/kustomize-controller/releases/download/v1.6.1/kustomize-controller.crds.yaml", update.Config.Specs[0].Crds[1])
+	require.Len(t, update.Warnings, 1)
+	assert.Contains(t, update.Warnings[0], "requires manual output selection")
+	assert.Contains(t, update.Warnings[0], "1.7.0")
+}
+
+func TestPlanLibraryUpdateTiedVariants(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/o/r/git/matching-refs/tags":
+			fmt.Fprint(w, `[{"ref":"refs/tags/v1.6.0"},{"ref":"refs/tags/v1.5.2"},{"ref":"refs/tags/v1.5.1"}]`)
+		case "/repos/o/r/releases/tags/v1.6.0", "/repos/o/r/releases/tags/v1.5.2":
+			fmt.Fprint(w, `{"assets":[]}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(server.Close)
+	lister := &discovery.ReleaseLister{APIBaseURL: server.URL, Client: fetch.Default()}
+	data := []byte(`{"specs":[
+		{"output":"1.5.1","crds":["https://github.com/o/r/releases/download/v1.5.1/standard.yaml"]},
+		{"output":"1.5.1-experimental","crds":["https://github.com/o/r/releases/download/v1.5.1/experimental.yaml"]}
+	]}`)
+	cfg, err := config.Parse(data)
+	require.NoError(t, err)
+	update, err := PlanLibraryUpdate(t.Context(), "gateway.libsonnet-gen.json", data, cfg, lister)
+	require.NoError(t, err)
+	require.NotNil(t, update)
+	assert.Equal(t, []string{"1.6.0", "1.6.0-experimental", "1.5.2", "1.5.2-experimental"}, targetOutputs(update.Config))
+	assert.Equal(t, "https://github.com/o/r/releases/download/v1.6.0/standard.yaml", update.Config.Specs[0].Crds[0])
+	assert.Equal(t, "https://github.com/o/r/releases/download/v1.6.0/experimental.yaml", update.Config.Specs[1].Crds[0])
+}
+
+func TestReplaceOutputVersion(t *testing.T) {
+	for _, tt := range []struct{ name, output, current, latest, want string }{
+		{"directory prefix", "provider-aws/0.36.1", "0.36.1", "0.37.0", "provider-aws/0.37.0"},
+		{"patch with directory prefix", "provider-aws/0.36.1", "0.36.1", "0.36.2", "provider-aws/0.36.2"},
+		{"variant suffix", "1.5.1-experimental", "1.5.1", "1.6.0", "1.6.0-experimental"},
+		{"variant patch", "1.5.1-experimental", "1.5.1", "1.5.2", "1.5.2-experimental"},
+		{"plain", "1.19.1", "1.19.1", "1.20.0", "1.20.0"},
+		{"not a component boundary", "11.0.0", "1.0.0", "2.0.0", "11.0.0"},
+		{"not a dotted boundary", "1.0.0.1", "1.0.0", "2.0.0", "1.0.0.1"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, replaceOutputVersion(tt.output, tt.current, tt.latest))
+		})
+	}
+}
+
 func targetOutputs(cfg *config.Config) []string {
 	outputs := make([]string, len(cfg.Specs))
 	for i, target := range cfg.Specs {

@@ -375,10 +375,16 @@ reads several repositories gets a row for each. Prereleases are ignored. Set
 
 With `update --config`, the same GitHub URL discovery drives edits instead.
 Each target moves to the newest patch in its own major/minor series. A newer
-minor or major release adds a target before the newest current one, keeping
-older versions. The command preserves unrelated JSON formatting, regenerates
-the library, and writes `libsonnet-gen.lock` beside the config with source and
-file digests. If generation fails, the previous config and lock are restored.
+minor or major release adds a target for every equally current variant,
+keeping older versions. Output prefixes and suffixes stay (`provider-aws/0.36.1`
+becomes `provider-aws/0.37.0`; `1.5.1-experimental` becomes
+`1.6.0-experimental`), and URLs keep the selected tag's exact spelling.
+A target whose output is an umbrella version, not one of its source versions,
+is patched but not given a new target; the command warns that the new series
+needs a manual output. Unrelated JSON formatting is preserved. The command
+regenerates the library and writes `libsonnet-gen.lock` beside the config with
+source and file digests. If generation fails, the previous config and lock are
+restored and the other selected libraries still update.
 Release assets and same-directory JSON/YAML files that the config does not
 list are logged as warnings; unavailable inventory checks do not block an
 otherwise valid update.

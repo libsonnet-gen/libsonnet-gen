@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/mdobak/go-xerrors"
 
@@ -27,12 +28,13 @@ type targetUpdate struct {
 	target        config.Target
 	addition      *config.Target
 	primary       discovery.Release
-	primaryLatest string
+	primaryLatest discovery.VersionRef
 	hasPrimary    bool
 	changes       []string
+	warnings      []string
 }
 
-type releaseList func(discovery.Release) ([]string, error)
+type releaseList func(discovery.Release) ([]discovery.VersionRef, error)
 
 // PlanLibraryUpdate compares every target's GitHub URLs with upstream. Patch
 // releases replace existing targets; a newer minor or major adds a target
@@ -46,10 +48,13 @@ func PlanLibraryUpdate(ctx context.Context, file string, data []byte, cfg *confi
 		return nil, err
 	}
 	edited, changes, err := applyTargetUpdates(data, cfg, plans, newest)
-	if err != nil || len(changes) == 0 {
+	if err != nil {
 		return nil, err
 	}
 	warnings := updateWarnings(ctx, plans, newest, lister)
+	if len(changes) == 0 && len(warnings) == 0 {
+		return nil, nil
+	}
 	updated, err := config.Parse(edited)
 	if err != nil {
 		return nil, err
@@ -62,13 +67,13 @@ func PlanLibraryUpdate(ctx context.Context, file string, data []byte, cfg *confi
 }
 
 func cachedReleaseList(ctx context.Context, lister *discovery.ReleaseLister) releaseList {
-	versions := map[string][]string{}
-	return func(r discovery.Release) ([]string, error) {
+	versions := map[string][]discovery.VersionRef{}
+	return func(r discovery.Release) ([]discovery.VersionRef, error) {
 		key := fmt.Sprintf("%s/%d", r.Series.Name(), discovery.VersionDepth(r.Version))
 		if vs, ok := versions[key]; ok {
 			return vs, nil
 		}
-		vs, err := lister.List(ctx, r)
+		vs, err := lister.ListRefs(ctx, r)
 		if err != nil {
 			return nil, err
 		}
@@ -110,24 +115,32 @@ func planTarget(index int, t *config.Target, list releaseList) (targetUpdate, bo
 	plan.changes = changes
 	primary, ok := primaryRelease(t, releases)
 	if !ok {
+		for _, r := range releases {
+			if newSeriesTarget(t.Output, r.Version, latest[r.Series]) {
+				plan.warnings = append(plan.warnings, fmt.Sprintf("%s: new series %s requires manual output selection for target %s", r.Series.Name(), latest[r.Series].Version, t.Output))
+			}
+		}
 		return plan, true, nil
 	}
 	plan.primary, plan.hasPrimary = primary, true
 	plan.primaryLatest = latest[primary.Series]
-	if v := patches[primary.Series]; v != "" && t.Output != "" && sameVersion(t.Output, primary.Version) {
-		plan.target.Output = v
+	if v := patches[primary.Series]; v.Version != "" && outputVersionIndex(t.Output, primary.Version) >= 0 {
+		plan.target.Output = replaceOutputVersion(t.Output, primary.Version, v.Version)
 	}
 	if newSeriesTarget(t.Output, primary.Version, plan.primaryLatest) {
 		addition := rewriteTarget(*t, latest)
-		addition.Output = plan.primaryLatest
+		addition.Output = replaceOutputVersion(t.Output, primary.Version, plan.primaryLatest.Version)
+		if outputVersionIndex(t.Output, primary.Version) < 0 {
+			addition.Output = plan.primaryLatest.Version
+		}
 		plan.addition = &addition
 	}
 	return plan, true, nil
 }
 
-func targetVersions(releases []discovery.Release, list releaseList) (patches, latest map[discovery.Series]string, changes []string, err error) {
-	patches = map[discovery.Series]string{}
-	latest = map[discovery.Series]string{}
+func targetVersions(releases []discovery.Release, list releaseList) (patches, latest map[discovery.Series]discovery.VersionRef, changes []string, err error) {
+	patches = map[discovery.Series]discovery.VersionRef{}
+	latest = map[discovery.Series]discovery.VersionRef{}
 	for _, r := range releases {
 		vs, err := list(r)
 		if err != nil {
@@ -138,12 +151,12 @@ func targetVersions(releases []discovery.Release, list releaseList) (patches, la
 		}
 		latest[r.Series] = vs[0]
 		for _, v := range vs {
-			if !discovery.SameMinor(r.Version, v) {
+			if !discovery.SameMinor(r.Version, v.Version) {
 				continue
 			}
-			if discovery.CompareVersions(v, r.Version) > 0 {
+			if discovery.CompareVersions(v.Version, r.Version) > 0 {
 				patches[r.Series] = v
-				changes = append(changes, fmt.Sprintf("%s: %s -> %s", r.Series.Name(), r.Version, v))
+				changes = append(changes, fmt.Sprintf("%s: %s -> %s", r.Series.Name(), r.Version, v.Version))
 			}
 			break
 		}
@@ -151,8 +164,8 @@ func targetVersions(releases []discovery.Release, list releaseList) (patches, la
 	return patches, latest, changes, nil
 }
 
-func newSeriesTarget(output, current, latest string) bool {
-	return output != "" && latest != "" && discovery.CompareVersions(latest, current) > 0 && !discovery.SameMinor(latest, current)
+func newSeriesTarget(output, current string, latest discovery.VersionRef) bool {
+	return output != "" && latest.Version != "" && discovery.CompareVersions(latest.Version, current) > 0 && !discovery.SameMinor(latest.Version, current)
 }
 
 func applyTargetUpdates(data []byte, cfg *config.Config, plans []targetUpdate, newest int) ([]byte, []string, error) {
@@ -168,17 +181,28 @@ func applyTargetUpdates(data []byte, cfg *config.Config, plans []targetUpdate, n
 		changes = append(changes, p.changes...)
 	}
 	// Prepend only after editing every existing target, so their array indices
-	// still refer to the original document.
-	if newest >= 0 && plans[newest].addition != nil {
-		p := &plans[newest]
+	// still refer to the original document. Reverse the additions to preserve
+	// the variants' original relative order in the final array.
+	for i := len(plans) - 1; i >= 0; i-- {
+		if !newestVariant(plans, i, newest) {
+			continue
+		}
+		p := &plans[i]
 		var err error
 		edited, err = manifest.PrependJSONValue(edited, []string{"specs"}, *p.addition)
 		if err != nil {
 			return nil, nil, err
 		}
-		changes = append(changes, fmt.Sprintf("%s: %s -> %s (new target)", p.primary.Series.Name(), p.primary.Version, p.primaryLatest))
+		changes = append(changes, fmt.Sprintf("%s: %s -> %s (new target)", p.primary.Series.Name(), p.primary.Version, p.primaryLatest.Version))
 	}
 	return edited, changes, nil
+}
+
+func newestVariant(plans []targetUpdate, index, newest int) bool {
+	if newest < 0 || index < 0 || !plans[index].hasPrimary || plans[index].addition == nil {
+		return false
+	}
+	return discovery.CompareVersions(plans[index].primary.Version, plans[newest].primary.Version) == 0
 }
 
 func applyTargetEdit(edited []byte, original config.Target, p *targetUpdate) ([]byte, error) {
@@ -208,6 +232,9 @@ func applyTargetEdit(edited []byte, original config.Target, p *targetUpdate) ([]
 
 func updateWarnings(ctx context.Context, plans []targetUpdate, newest int, lister *discovery.ReleaseLister) []string {
 	var warnings []string
+	for i := range plans {
+		warnings = append(warnings, plans[i].warnings...)
+	}
 	inspect := func(t config.Target) {
 		unlisted, err := lister.Unlisted(ctx, &t)
 		if err != nil {
@@ -220,15 +247,48 @@ func updateWarnings(ctx context.Context, plans []targetUpdate, newest int, liste
 			inspect(plans[i].target)
 		}
 	}
-	if newest >= 0 && plans[newest].addition != nil {
-		inspect(*plans[newest].addition)
+	for i := len(plans) - 1; i >= 0; i-- {
+		if newestVariant(plans, i, newest) {
+			inspect(*plans[i].addition)
+		}
 	}
 	return warnings
 }
 
+func outputVersionIndex(output, version string) int {
+	if output == "" || version == "" {
+		return -1
+	}
+	for offset := 0; offset < len(output); {
+		i := strings.Index(output[offset:], version)
+		if i < 0 {
+			return -1
+		}
+		i += offset
+		end := i + len(version)
+		if (i == 0 || versionEdge(output[i-1])) && (end == len(output) || versionEdge(output[end])) {
+			return i
+		}
+		offset = end
+	}
+	return -1
+}
+
+func versionEdge(c byte) bool {
+	return (c < '0' || c > '9') && (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') && c != '.'
+}
+
+func replaceOutputVersion(output, current, replacement string) string {
+	i := outputVersionIndex(output, current)
+	if i < 0 {
+		return output
+	}
+	return output[:i] + replacement + output[i+len(current):]
+}
+
 func primaryRelease(t *config.Target, releases []discovery.Release) (discovery.Release, bool) {
 	for _, r := range releases {
-		if t.Output != "" && sameVersion(t.Output, r.Version) {
+		if outputVersionIndex(t.Output, r.Version) >= 0 {
 			return r, true
 		}
 	}
@@ -238,7 +298,7 @@ func primaryRelease(t *config.Target, releases []discovery.Release) (discovery.R
 	return discovery.Release{}, false
 }
 
-func rewriteTarget(t config.Target, versions map[discovery.Series]string) config.Target {
+func rewriteTarget(t config.Target, versions map[discovery.Series]discovery.VersionRef) config.Target {
 	t.Crds = slices.Clone(t.Crds)
 	t.Openapi = slices.Clone(t.Openapi)
 	rewrite := func(uri string) string {
@@ -247,10 +307,10 @@ func rewriteTarget(t config.Target, versions map[discovery.Series]string) config
 			return uri
 		}
 		v := versions[r.Series]
-		if v == "" || discovery.CompareVersions(v, r.Version) <= 0 {
+		if v.Version == "" || discovery.CompareVersions(v.Version, r.Version) <= 0 {
 			return uri
 		}
-		updated, _ := discovery.RewriteRelease(uri, v)
+		updated, _ := discovery.RewriteRelease(uri, v.Ref)
 		return updated
 	}
 	for i, uri := range t.Crds {

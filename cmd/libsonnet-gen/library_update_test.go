@@ -45,7 +45,7 @@ func TestUpdateConfig(t *testing.T) {
 		mu.RLock()
 		defer mu.RUnlock()
 		switch {
-		case r.URL.Path == "/repos/o/r/git/matching-refs/tags":
+		case r.URL.Path == "/repos/o/r/git/matching-refs/tags" || r.URL.Path == "/repos/good/r/git/matching-refs/tags":
 			var refs strings.Builder
 			refs.WriteByte('[')
 			for i, v := range versions {
@@ -56,8 +56,10 @@ func TestUpdateConfig(t *testing.T) {
 			}
 			refs.WriteByte(']')
 			_, _ = w.Write([]byte(refs.String()))
-		case strings.HasPrefix(r.URL.Path, "/repos/o/r/releases/tags/"):
+		case strings.HasPrefix(r.URL.Path, "/repos/o/r/releases/tags/"), strings.HasPrefix(r.URL.Path, "/repos/good/r/releases/tags/"):
 			fmt.Fprint(w, `{"assets":[{"name":"crds.yaml"}]}`)
+		case strings.HasPrefix(r.URL.Path, "/good/r/releases/download/"):
+			_, _ = w.Write(crd)
 		case strings.HasPrefix(r.URL.Path, "/o/r/releases/download/"):
 			version := strings.Split(r.URL.Path, "/")[5]
 			if version == "v1.2.0" {
@@ -135,6 +137,24 @@ func TestUpdateConfig(t *testing.T) {
 	assert.Contains(t, stderr, "config restored")
 	assert.Equal(t, edited, readFile(t, file), "failed generation restores the config")
 	assert.Equal(t, beforeLock, readFile(t, filepath.Join(dir, lock.FileName)), "failed generation preserves the lock")
+
+	goodDir := filepath.Join(root, "libs", "good")
+	require.NoError(t, os.MkdirAll(goodDir, 0o755))
+	goodFile := filepath.Join(goodDir, "good.libsonnet-gen.json")
+	goodConfig := `{"specs":[{"output":"1.1.0","crds":["https://github.com/good/r/releases/download/v1.1.0/crds.yaml"]}]}`
+	require.NoError(t, os.WriteFile(goodFile, []byte(goodConfig), 0o644))
+	_, _, err = run(t, "update", "--config", "libs/*/*.libsonnet-gen.json")
+	require.ErrorContains(t, err, "app", "the broken library is reported")
+	assert.Contains(t, readFile(t, goodFile), `"output": "1.2.0"`, "the other library still updates")
+	assert.FileExists(t, filepath.Join(goodDir, lock.FileName))
+	assert.Equal(t, edited, readFile(t, file), "the failed library remains restored")
+
+	_, _, err = run(t, "update", "--config", file, "app")
+	require.ErrorContains(t, err, "--config already selects the libraries")
+	_, _, err = run(t, "update", "--config", file, "--manifest", "libsonnet-gen.json")
+	require.ErrorContains(t, err, "mutually exclusive")
+	_, _, err = run(t, "update", "--config", "libs/nope/*.libsonnet-gen.json")
+	require.ErrorContains(t, err, "no such file")
 }
 
 func mapKeys[V any](m map[string]V) []string {

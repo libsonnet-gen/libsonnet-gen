@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/mdobak/go-xerrors"
+	"github.com/samber/lo"
 
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
@@ -141,27 +142,26 @@ func parseRelease(uri string) (Release, bool) {
 	return Release{}, false
 }
 
-// RewriteRelease replaces the version in a GitHub file, release asset or
-// doc.crds.dev URL, preserving the repository, ref prefix and optional "v".
-func RewriteRelease(uri, newVersion string) (string, bool) {
-	r, ok := parseRelease(uri)
-	if !ok {
+// RewriteRelease replaces the tag or branch in a GitHub file, release asset
+// or doc.crds.dev URL with newRef, preserving the rest of the URL.
+func RewriteRelease(uri, newRef string) (string, bool) {
+	if _, ok := parseRelease(uri); !ok {
 		return uri, false
 	}
 	u, err := url.Parse(uri)
 	if err != nil {
 		return uri, false
 	}
-	parts := rewriteReleaseParts(u.Host, strings.Split(strings.Trim(u.Path, "/"), "/"), r.Version, newVersion)
+	parts := rewriteReleaseParts(u.Host, strings.Split(strings.Trim(u.Path, "/"), "/"), newRef)
 	u.Path = "/" + strings.Join(parts, "/")
 	u.RawPath = ""
 	return u.String(), true
 }
 
-func rewriteReleaseParts(host string, parts []string, oldVersion, newVersion string) []string {
+func rewriteReleaseParts(host string, parts []string, newRef string) []string {
 	if host == "doc.crds.dev" {
-		repo, tag, _ := strings.Cut(parts[3], "@")
-		parts[3] = repo + "@" + strings.Replace(tag, oldVersion, newVersion, 1)
+		repo, _, _ := strings.Cut(parts[3], "@")
+		parts[3] = repo + "@" + newRef
 		return parts
 	}
 	start := 2 // raw.githubusercontent.com/<owner>/<repo>/<ref>/...
@@ -171,11 +171,17 @@ func rewriteReleaseParts(host string, parts []string, oldVersion, newVersion str
 	if host == "github.com" && parts[2] == "releases" {
 		start = 4 // /releases/download/<tag>/...
 	}
-	for i := start; i < len(parts)-1; i++ {
-		if versionSegment.MatchString(parts[i]) {
-			parts[i] = strings.Replace(parts[i], oldVersion, newVersion, 1)
-			break
+	refStart := start
+	if len(parts) > start+1 && parts[start] == "refs" && (parts[start+1] == "tags" || parts[start+1] == "heads") {
+		refStart += 2
+	}
+	for i := refStart; i < len(parts)-1; i++ {
+		if !versionSegment.MatchString(parts[i]) {
+			continue
 		}
+		out := slices.Clone(parts[:refStart])
+		out = append(out, strings.Split(newRef, "/")...)
+		return append(out, parts[i+1:]...)
 	}
 	return parts
 }
@@ -209,6 +215,12 @@ func SameMinor(a, b string) bool {
 	return na[0] == nb[0] && na[1] == nb[1]
 }
 
+// VersionRef pairs a numeric version with the exact upstream tag or branch.
+type VersionRef struct {
+	Version string
+	Ref     string
+}
+
 // ReleaseLister finds the newest versions of series.
 type ReleaseLister struct {
 	APIBaseURL string
@@ -220,16 +232,15 @@ func NewReleaseLister() *ReleaseLister {
 	return &ReleaseLister{APIBaseURL: "https://api.github.com", Client: fetch.Default()}
 }
 
-// List returns every version in the series of r, newest first. Tags are
-// preferred; branches are listed only when no tag belongs to the series. Only
-// versions with as many numbers as r.Version count.
-func (l *ReleaseLister) List(ctx context.Context, r Release) ([]string, error) {
+// ListRefs returns every version and exact ref in the series of r, newest
+// first. Tags are preferred; branches are used only when no tag matches.
+func (l *ReleaseLister) ListRefs(ctx context.Context, r Release) ([]VersionRef, error) {
 	for _, kind := range []string{"tags", "heads"} {
 		refs, err := l.refs(ctx, r.Series, kind)
 		if err != nil {
 			return nil, err
 		}
-		var versions []string
+		var versions []VersionRef
 		for _, ref := range refs {
 			rest, ok := strings.CutPrefix(ref, r.Series.Prefix)
 			if !ok {
@@ -239,14 +250,28 @@ func (l *ReleaseLister) List(ctx context.Context, r Release) ([]string, error) {
 			if len(m) == 0 || m[1] != "" || len(versionNumbers(m[2])) != len(versionNumbers(r.Version)) {
 				continue
 			}
-			versions = append(versions, m[2])
+			versions = append(versions, VersionRef{Version: m[2], Ref: ref})
 		}
-		slices.SortFunc(versions, func(a, b string) int { return CompareVersions(b, a) })
+		slices.SortFunc(versions, func(a, b VersionRef) int {
+			if c := CompareVersions(b.Version, a.Version); c != 0 {
+				return c
+			}
+			return strings.Compare(a.Ref, b.Ref)
+		})
 		if len(versions) > 0 {
-			return slices.Compact(versions), nil
+			return versions, nil
 		}
 	}
 	return nil, nil
+}
+
+// List returns every version in the series of r, newest first.
+func (l *ReleaseLister) List(ctx context.Context, r Release) ([]string, error) {
+	refs, err := l.ListRefs(ctx, r)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(refs, func(v VersionRef, _ int) string { return v.Version }), nil
 }
 
 // Latest returns the newest version in the series of r. It returns "" when
