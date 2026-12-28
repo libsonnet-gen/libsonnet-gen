@@ -18,7 +18,7 @@ got=$("${root}/scripts/open-library-updates.sh" --dry-run --max 10 --report "${t
 test "${got}" = "alpha"
 
 got=$("${root}/scripts/open-library-updates.sh" --dry-run --max 1 --report "${tmp}/report.json" --open "${tmp}/open.txt")
-test "${got}" = ""
+test "${got}" = "no library updates to open"
 
 got=$("${root}/scripts/open-library-updates.sh" --dry-run --max 10 --packages "beta current" --report "${tmp}/report.json" --open /dev/null)
 test "${got}" = "beta"
