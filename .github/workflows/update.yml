@@ -1,0 +1,39 @@
+name: update
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Library names separated by spaces; empty checks every outdated library
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One update run at a time. A later run waits rather than opening duplicate pull requests.
+concurrency:
+  group: library-updates
+  cancel-in-progress: false
+
+jobs:
+  open-pull-requests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: make build
+      - name: Open update pull requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PACKAGES: ${{ inputs.packages }}
+        run: scripts/open-library-updates.sh --max 10 --packages "$PACKAGES"

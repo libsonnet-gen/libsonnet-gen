@@ -389,6 +389,10 @@ Release assets and same-directory JSON/YAML files that the config does not
 list are logged as warnings; unavailable inventory checks do not block an
 otherwise valid update.
 
+The daily `update` workflow runs this check and opens at most 10 pull
+requests, one per library. It does not publish; the publish workflow runs
+after a pull request is merged.
+
 ## Helm charts
 
 ### Chart sources
