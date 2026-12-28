@@ -55,6 +55,27 @@ func TestParseRelease(t *testing.T) {
 	}
 }
 
+func TestRewriteRelease(t *testing.T) {
+	for _, tt := range []struct{ name, uri, version, want string }{
+		{"raw", "https://raw.githubusercontent.com/o/r/v1.2.3/config/crd.yaml", "v1.2.4", "https://raw.githubusercontent.com/o/r/v1.2.4/config/crd.yaml"},
+		{"tag ref", "https://raw.githubusercontent.com/o/r/refs/tags/v0.8.4/helm/crds/x.yaml", "v0.8.5", "https://raw.githubusercontent.com/o/r/refs/tags/v0.8.5/helm/crds/x.yaml"},
+		{"branch ref", "https://raw.githubusercontent.com/o/r/refs/heads/release-1.35/api/swagger.json", "release-1.36", "https://raw.githubusercontent.com/o/r/refs/heads/release-1.36/api/swagger.json"},
+		{"github raw", "https://github.com/o/r/raw/v1.14.0/charts/crd.yaml", "v1.14.1", "https://github.com/o/r/raw/v1.14.1/charts/crd.yaml"},
+		{"release asset", "https://github.com/o/r/releases/download/v1.19.1/crds.yaml", "v1.19.2", "https://github.com/o/r/releases/download/v1.19.2/crds.yaml"},
+		{"doc crds", "https://doc.crds.dev/raw/github.com/o/r@v0.2.3", "v0.2.4", "https://doc.crds.dev/raw/github.com/o/r@v0.2.4"},
+		{"mixed tag style", "https://github.com/o/r/releases/download/v1.9.0/crds.yaml", "1.10.1", "https://github.com/o/r/releases/download/1.10.1/crds.yaml"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := RewriteRelease(tt.uri, tt.version)
+			assert.True(t, ok)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+	got, ok := RewriteRelease("https://example.com/crds.yaml", "1.2.3")
+	assert.False(t, ok)
+	assert.Equal(t, "https://example.com/crds.yaml", got)
+}
+
 func TestReleases(t *testing.T) {
 	raw := "https://raw.githubusercontent.com/"
 	got := Releases(&config.Config{Specs: []config.Target{

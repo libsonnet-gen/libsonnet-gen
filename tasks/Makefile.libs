@@ -15,6 +15,10 @@ libs/all: build
 libs/outdated: build
 	@$(BINARY) outdated --config '$(LIBS_DIR)/*/*.libsonnet-gen.json'
 
+## Update libraries in $(LIBS_DIR), their generated files and per-library locks
+libs/update: build
+	@$(BINARY) update --config '$(LIBS_DIR)/*/*.libsonnet-gen.json'
+
 ## Generate the library libs/<name> from libs/<name>/<name>.libsonnet-gen.json
 libs/%: build FORCE
 	$(BINARY) generate --config $(LIBS_DIR)/$*/$*.libsonnet-gen.json $(VERSIONS)
@@ -27,4 +31,4 @@ docs/%: FORCE
 # the library directory exists.
 FORCE:
 
-.PHONY: libs/list libs/all libs/outdated FORCE
+.PHONY: libs/list libs/all libs/outdated libs/update FORCE

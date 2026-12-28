@@ -3,6 +3,7 @@ dist/
 
 libs/*/*
 !libs/*/*.libsonnet-gen.json
+!libs/*/libsonnet-gen.lock
 !libs/*/custom/
 
 # built by make build

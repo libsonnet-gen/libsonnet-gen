@@ -344,6 +344,7 @@ libsonnet-gen remove podinfo                 # entry, lock entry and generated f
 libsonnet-gen outdated [--json] [--exit-code]
 libsonnet-gen outdated --config 'libs/*/*.libsonnet-gen.json'   # library files instead of the manifest
 libsonnet-gen update [name...]               # bump versions pinned in the manifest, then install
+libsonnet-gen update --config 'libs/*/*.libsonnet-gen.json' # update library files and per-library locks
 ```
 
 `add <name> <source>` infers the type from the source: an `oci://` chart, a
@@ -370,8 +371,23 @@ needs no manifest. For `crds`, `openapi` and `schema` URLs the versions come
 from the URLs themselves and the tags of the GitHub repositories they point at,
 or its release branches when no tag matches (`release-1.35`). A library that
 reads several repositories gets a row for each. Prereleases are ignored. Set
-`GITHUB_TOKEN` when checking many libraries. `update` does not change versions
-in URLs.
+`GITHUB_TOKEN` when checking many libraries.
+
+With `update --config`, the same GitHub URL discovery drives edits instead.
+Each target moves to the newest patch in its own major/minor series. A newer
+minor or major release adds a target for every equally current variant,
+keeping older versions. Output prefixes and suffixes stay (`provider-aws/0.36.1`
+becomes `provider-aws/0.37.0`; `1.5.1-experimental` becomes
+`1.6.0-experimental`), and URLs keep the selected tag's exact spelling.
+A target whose output is an umbrella version, not one of its source versions,
+is patched but not given a new target; the command warns that the new series
+needs a manual output. Unrelated JSON formatting is preserved. The command
+regenerates the library and writes `libsonnet-gen.lock` beside the config with
+source and file digests. If generation fails, the previous config and lock are
+restored and the other selected libraries still update.
+Release assets and same-directory JSON/YAML files that the config does not
+list are logged as warnings; unavailable inventory checks do not block an
+otherwise valid update.
 
 ## Helm charts
 

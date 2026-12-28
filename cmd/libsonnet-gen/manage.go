@@ -231,7 +231,7 @@ func runOutdated(ctx context.Context, c *cli.Command, st streams) error {
 	if err != nil {
 		return err
 	}
-	opts := install.OutdatedOptions{HelmAuth: auth, Releases: discovery.NewReleaseLister()}
+	opts := install.OutdatedOptions{HelmAuth: auth, Releases: newReleaseLister()}
 	var checks []func() []install.Row
 	if files := c.StringSlice("config"); len(files) > 0 {
 		checks, err = checkFiles(ctx, c, files, opts)
@@ -278,9 +278,15 @@ func checkManifest(ctx context.Context, c *cli.Command, opts install.OutdatedOpt
 	}), nil
 }
 
-// checkFiles returns a check for every library file matching patterns, sorted
-// by library name.
-func checkFiles(ctx context.Context, c *cli.Command, patterns []string, opts install.OutdatedOptions) ([]func() []install.Row, error) {
+type libraryFile struct {
+	file string
+	data []byte
+	lib  *manifest.Library
+}
+
+// readLibraryFiles loads standalone configs matching patterns, sorted by
+// library name, and keeps their original bytes for format-preserving edits.
+func readLibraryFiles(c *cli.Command, patterns []string) ([]libraryFile, error) {
 	if c.String("manifest") != "" {
 		return nil, xerrors.Message("--config and --manifest are mutually exclusive")
 	}
@@ -298,7 +304,7 @@ func checkFiles(ctx context.Context, c *cli.Command, patterns []string, opts ins
 		}
 		files = append(files, matches...)
 	}
-	var libs []*manifest.Library
+	var libs []libraryFile
 	var errs error
 	for _, f := range lo.Uniq(files) {
 		cfg, err := config.Load(f)
@@ -306,16 +312,33 @@ func checkFiles(ctx context.Context, c *cli.Command, patterns []string, opts ins
 			errs = xerrors.Append(errs, err)
 			continue
 		}
-		libs = append(libs, &manifest.Library{Name: cfg.LibName, Config: cfg})
+		data, err := os.ReadFile(f)
+		if err != nil {
+			errs = xerrors.Append(errs, err)
+			continue
+		}
+		libs = append(libs, libraryFile{file: f, data: data, lib: &manifest.Library{Name: cfg.LibName, Config: cfg}})
 	}
 	if errs != nil {
 		return nil, errs
 	}
-	slices.SortStableFunc(libs, func(a, b *manifest.Library) int { return strings.Compare(a.Name, b.Name) })
-	return lo.Map(libs, func(l *manifest.Library, _ int) func() []install.Row {
-		return func() []install.Row { return install.Outdated(ctx, l.Config.Dir, &lock.Lock{}, l, opts) }
+	slices.SortStableFunc(libs, func(a, b libraryFile) int { return strings.Compare(a.lib.Name, b.lib.Name) })
+	return libs, nil
+}
+
+// checkFiles returns a check for every library file matching patterns, sorted
+// by library name.
+func checkFiles(ctx context.Context, c *cli.Command, patterns []string, opts install.OutdatedOptions) ([]func() []install.Row, error) {
+	libs, err := readLibraryFiles(c, patterns)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(libs, func(f libraryFile, _ int) func() []install.Row {
+		return func() []install.Row { return install.Outdated(ctx, f.lib.Config.Dir, &lock.Lock{}, f.lib, opts) }
 	}), nil
 }
+
+var newReleaseLister = discovery.NewReleaseLister
 
 // outdatedJobs is the number of libraries checked at the same time.
 const outdatedJobs = 8
@@ -375,9 +398,14 @@ func updateCommand(st streams) *cli.Command {
 		ArgsUsage: "[name...]",
 		Description: `Rewrites helm.version and specGenerator.versions to the newest version
 matching includeVersions (stable releases by default), then installs the
-changed libraries. Floating versions (discovered versions, charts without a
-version) are pinned in the lock instead: use install --refresh for those.`,
-		Flags:  append([]cli.Flag{manifestFlag()}, helmAuthFlags(false)...),
+changed libraries. With --config, updates versions in GitHub URLs instead:
+patch releases replace targets and newer minor or major releases add targets.
+Floating versions (discovered versions, charts without a version) are pinned
+in the lock instead: use install --refresh for those.`,
+		Flags: append([]cli.Flag{
+			manifestFlag(),
+			&cli.StringSliceFlag{Name: "config", Aliases: []string{"c"}, Usage: "update this library file instead of the manifest; repeatable, may be a glob such as 'libs/*/*.libsonnet-gen.json'"},
+		}, helmAuthFlags(false)...),
 		Action: func(ctx context.Context, c *cli.Command) error { return runUpdate(ctx, c, st) },
 	}
 }
@@ -393,6 +421,9 @@ func runUpdate(ctx context.Context, c *cli.Command, st streams) error {
 	auth, err := helmAuth(c, st)
 	if err != nil {
 		return err
+	}
+	if files := c.StringSlice("config"); len(files) > 0 {
+		return runUpdateFiles(ctx, c, files, auth)
 	}
 	m, data, err := loadManifest(c)
 	if err != nil {

@@ -90,6 +90,24 @@ func TestSetValue(t *testing.T) {
 	require.ErrorContains(t, err, "x.specs.[2] not found")
 }
 
+func TestJSONEdits(t *testing.T) {
+	in := "{\n  \"description\": \"example\",\n  \"specs\": [\n    {\"output\": \"1.0.0\", \"crds\": [\"https://old\"]},\n    {\"output\": \"0.9.0\", \"crds\": [\"https://older\"]}\n  ]\n}\n"
+	got, err := SetJSONValue([]byte(in), []string{"specs", "[1]", "crds", "[0]"}, "https://newer")
+	require.NoError(t, err)
+	assert.Equal(t, strings.Replace(in, "https://older", "https://newer", 1), string(got))
+
+	got, err = PrependJSONValue([]byte(in), []string{"specs"}, orderedEntry{Output: "2.0.0", Schema: "https://new"})
+	require.NoError(t, err)
+	want := "{\n  \"description\": \"example\",\n  \"specs\": [\n    {\n      \"output\": \"2.0.0\",\n      \"type\": \"\",\n      \"schema\": \"https://new\"\n    },\n    {\"output\": \"1.0.0\", \"crds\": [\"https://old\"]},\n    {\"output\": \"0.9.0\", \"crds\": [\"https://older\"]}\n  ]\n}\n"
+	assert.Equal(t, want, string(got))
+	assert.True(t, json.Valid(got))
+
+	compact := `{"specs":[{"output":"1.0.0"}]}`
+	got, err = PrependJSONValue([]byte(compact), []string{"specs"}, map[string]string{"output": "2.0.0"})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"specs":[{"output":"2.0.0"},{"output":"1.0.0"}]}`, string(got))
+}
+
 func TestSave(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, FileName)
