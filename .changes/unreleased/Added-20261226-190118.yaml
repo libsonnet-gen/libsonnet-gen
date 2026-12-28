@@ -1,3 +1,0 @@
-kind: Added
-body: 'Add update --config for standalone library files: patch GitHub URLs, add new minor targets, validate sources, and write per-library locks.'
-time: 2026-12-26T19:01:18.855745-05:00

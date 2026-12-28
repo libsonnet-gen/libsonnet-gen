@@ -1,3 +1,0 @@
-kind: Added
-body: '`outdated --config` checks `<name>.libsonnet-gen.json` files, without a manifest. `outdated` now also covers libraries with GitHub URLs in `crds`, `openapi` or `schema`: it compares the version in the URL with the repository''s tags or release branches.'
-time: 2026-12-24T00:45:00-05:00

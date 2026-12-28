@@ -1,3 +1,0 @@
-kind: Changed
-body: Move the Go module, container image, and manifest schema URLs to the libsonnet-gen GitHub organization.
-time: 2026-12-26T18:27:12.163495-05:00
