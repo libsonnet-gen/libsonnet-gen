@@ -1,12 +1,10 @@
 {
   "description": "external-dns jsonnet library",
   "groups": "externaldns.k8s.io",
-  "specs": [
-    {
-      "output": "0.13.6",
-      "crds": [
-        "https://raw.githubusercontent.com/kubernetes-sigs/external-dns/v0.13.6/docs/contributing/crd-source/crd-manifest.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/kubernetes-sigs/external-dns",
+    "crdPath": "config/crd/standard",
+    "versionLimit": 4
+  }
 }

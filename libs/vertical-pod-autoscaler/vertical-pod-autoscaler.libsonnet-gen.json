@@ -2,36 +2,12 @@
   "description": "vertical-pod-autoscaler jsonnet library",
   "groups": "autoscaling.k8s.io",
   "patchDir": "custom/core",
-  "specs": [
-    {
-      "output": "0.10",
-      "crds": [
-        "https://raw.githubusercontent.com/kubernetes/autoscaler/vertical-pod-autoscaler-0.10.0/vertical-pod-autoscaler/deploy/vpa-v1-crd-gen.yaml"
-      ]
-    },
-    {
-      "output": "0.11",
-      "crds": [
-        "https://raw.githubusercontent.com/kubernetes/autoscaler/vertical-pod-autoscaler-0.11.0/vertical-pod-autoscaler/deploy/vpa-v1-crd-gen.yaml"
-      ]
-    },
-    {
-      "output": "0.12",
-      "crds": [
-        "https://raw.githubusercontent.com/kubernetes/autoscaler/vertical-pod-autoscaler-0.12.0/vertical-pod-autoscaler/deploy/vpa-v1-crd-gen.yaml"
-      ]
-    },
-    {
-      "output": "0.14",
-      "crds": [
-        "https://raw.githubusercontent.com/kubernetes/autoscaler/vertical-pod-autoscaler-0.14.0/vertical-pod-autoscaler/deploy/vpa-v1-crd-gen.yaml"
-      ]
-    },
-    {
-      "output": "1.0.0",
-      "crds": [
-        "https://raw.githubusercontent.com/kubernetes/autoscaler/vertical-pod-autoscaler-1.0.0/vertical-pod-autoscaler/deploy/vpa-v1-crd-gen.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/kubernetes/autoscaler",
+    "crdPath": "vertical-pod-autoscaler/deploy",
+    "versionLimit": 4,
+    "versionPrefix": "vertical-pod-autoscaler-",
+    "includeVersions": "^vertical-pod-autoscaler-\\d+\\.\\d+\\.\\d+$"
+  }
 }

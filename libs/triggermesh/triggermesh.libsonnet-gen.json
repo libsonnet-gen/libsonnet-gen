@@ -1,12 +1,10 @@
 {
   "description": "triggermesh jsonnet library",
   "groups": "triggermesh.io",
-  "specs": [
-    {
-      "output": "1.27.0",
-      "crds": [
-        "https://github.com/triggermesh/triggermesh/releases/download/v1.27.0/triggermesh-crds.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/triggermesh/triggermesh",
+    "assets": "triggermesh-crds.yaml",
+    "versionLimit": 4
+  }
 }

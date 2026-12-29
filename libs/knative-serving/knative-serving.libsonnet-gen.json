@@ -2,24 +2,12 @@
   "description": "knative-serving jsonnet library",
   "groups": "knative.dev",
   "patchDir": "custom/serving",
-  "specs": [
-    {
-      "output": "1.17.0",
-      "crds": [
-        "https://github.com/knative/serving/releases/download/knative-v1.17.0/serving-crds.yaml"
-      ]
-    },
-    {
-      "output": "1.16.0",
-      "crds": [
-        "https://github.com/knative/serving/releases/download/knative-v1.16.0/serving-crds.yaml"
-      ]
-    },
-    {
-      "output": "1.15.0",
-      "crds": [
-        "https://github.com/knative/serving/releases/download/knative-v1.15.0/serving-crds.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/knative/serving",
+    "assets": "serving-crds.yaml",
+    "versionLimit": 4,
+    "versionPrefix": "knative-v",
+    "includeVersions": "^knative-v\\d+\\.\\d+\\.\\d+$"
+  }
 }

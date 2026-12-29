@@ -1,0 +1,15 @@
+{
+  "description": "rook jsonnet library",
+  "groups": [
+    "ceph.rook.io",
+    "objectbucket.io"
+  ],
+  "specs": [
+    {
+      "output": "1.21.5",
+      "crds": [
+        "https://raw.githubusercontent.com/rook/rook/v1.21.5/deploy/examples/crds.yaml"
+      ]
+    }
+  ]
+}

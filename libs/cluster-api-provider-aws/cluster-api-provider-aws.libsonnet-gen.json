@@ -1,36 +1,10 @@
 {
   "description": "cluster-api-provider-aws jsonnet library",
   "groups": "cluster.x-k8s.io",
-  "specs": [
-    {
-      "output": "1.2.0",
-      "crds": [
-        "https://github.com/kubernetes-sigs/cluster-api-provider-aws/releases/download/v1.2.0/infrastructure-components.yaml"
-      ]
-    },
-    {
-      "output": "1.3.0",
-      "crds": [
-        "https://github.com/kubernetes-sigs/cluster-api-provider-aws/releases/download/v1.3.0/infrastructure-components.yaml"
-      ]
-    },
-    {
-      "output": "1.4.1",
-      "crds": [
-        "https://github.com/kubernetes-sigs/cluster-api-provider-aws/releases/download/v1.4.1/infrastructure-components.yaml"
-      ]
-    },
-    {
-      "output": "1.5.2",
-      "crds": [
-        "https://github.com/kubernetes-sigs/cluster-api-provider-aws/releases/download/v1.5.2/infrastructure-components.yaml"
-      ]
-    },
-    {
-      "output": "2.0.2",
-      "crds": [
-        "https://github.com/kubernetes-sigs/cluster-api-provider-aws/releases/download/v2.0.2/infrastructure-components.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/kubernetes-sigs/cluster-api-provider-aws",
+    "assets": "infrastructure-components.yaml",
+    "versionLimit": 4
+  }
 }

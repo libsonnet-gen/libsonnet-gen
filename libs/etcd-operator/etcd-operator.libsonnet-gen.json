@@ -1,12 +1,10 @@
 {
   "description": "etcd-operator jsonnet library",
   "groups": "operator.etcd.io",
-  "specs": [
-    {
-      "output": "0.1.0",
-      "crds": [
-        "https://github.com/etcd-io/etcd-operator/releases/download/v0.1.0/install-v0.1.0.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/etcd-io/etcd-operator",
+    "assets": "install.yaml",
+    "versionLimit": 4
+  }
 }

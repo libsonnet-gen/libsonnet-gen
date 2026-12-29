@@ -1,15 +1,10 @@
 {
   "description": "hcp-terraform-operator jsonnet library",
   "groups": "terraform.io",
-  "specs": [
-    {
-      "output": "2.7.1",
-      "crds": [
-        "https://raw.githubusercontent.com/hashicorp/hcp-terraform-operator/v2.7.1/config/crd/bases/app.terraform.io_agentpools.yaml",
-        "https://raw.githubusercontent.com/hashicorp/hcp-terraform-operator/v2.7.1/config/crd/bases/app.terraform.io_modules.yaml",
-        "https://raw.githubusercontent.com/hashicorp/hcp-terraform-operator/v2.7.1/config/crd/bases/app.terraform.io_projects.yaml",
-        "https://raw.githubusercontent.com/hashicorp/hcp-terraform-operator/v2.7.1/config/crd/bases/app.terraform.io_workspaces.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/hashicorp/hcp-terraform-operator",
+    "crdPath": "config/crd/bases",
+    "versionLimit": 4
+  }
 }

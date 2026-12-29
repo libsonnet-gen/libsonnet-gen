@@ -1,0 +1,10 @@
+{
+  "description": "kubecost jsonnet library",
+  "groups": "kubecost.com",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/kubecost/cost-analyzer-helm-chart",
+    "crdPath": "kubecost/crds",
+    "versionLimit": 4
+  }
+}

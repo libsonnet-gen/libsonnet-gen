@@ -1,0 +1,10 @@
+{
+  "description": "kiali jsonnet library",
+  "groups": "kiali.io",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/kiali/kiali-operator",
+    "crdPath": "crd-docs/crd",
+    "versionLimit": 4
+  }
+}

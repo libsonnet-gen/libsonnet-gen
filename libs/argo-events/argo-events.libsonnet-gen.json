@@ -1,0 +1,10 @@
+{
+  "description": "argo-events jsonnet library",
+  "groups": "argoproj.io",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/argoproj/argo-events",
+    "crdPath": "manifests/base/crds",
+    "versionLimit": 4
+  }
+}

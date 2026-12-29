@@ -1,0 +1,10 @@
+{
+  "description": "kpack jsonnet library",
+  "groups": "kpack.io",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/buildpacks-community/kpack",
+    "assets": "release-{version}.yaml",
+    "versionLimit": 4
+  }
+}

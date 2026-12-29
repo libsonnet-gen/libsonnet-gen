@@ -1,12 +1,10 @@
 {
   "description": "grafana-alloy jsonnet library",
   "groups": "grafana.com",
-  "specs": [
-    {
-      "output": "1.6.1",
-      "crds": [
-        "https://raw.githubusercontent.com/grafana/alloy/refs/tags/v1.6.1/operations/helm/charts/alloy/charts/crds/crds/monitoring.grafana.com_podlogs.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/grafana/alloy",
+    "crdPath": "operations/helm/charts/alloy/charts/crds/crds",
+    "versionLimit": 4
+  }
 }

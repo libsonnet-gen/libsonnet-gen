@@ -2,18 +2,12 @@
   "description": "istio jsonnet library",
   "groups": "istio.io",
   "patchDir": "custom",
-  "specs": [
-    {
-      "output": "1.28",
-      "crds": [
-        "https://raw.githubusercontent.com/istio/istio/1.28.3/manifests/charts/base/files/crd-all.gen.yaml"
-      ]
-    },
-    {
-      "output": "1.27",
-      "crds": [
-        "https://raw.githubusercontent.com/istio/istio/1.27.5/manifests/charts/base/files/crd-all.gen.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/istio/istio",
+    "crdPath": "manifests/charts/base/files",
+    "versionLimit": 4,
+    "versionPrefix": "",
+    "includeVersions": "^\\d+\\.\\d+\\.\\d+$"
+  }
 }

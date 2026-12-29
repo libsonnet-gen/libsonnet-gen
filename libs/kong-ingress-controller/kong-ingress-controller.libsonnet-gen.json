@@ -1,0 +1,10 @@
+{
+  "description": "kong-ingress-controller jsonnet library",
+  "groups": "configuration.konghq.com",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/Kong/kubernetes-configuration",
+    "crdPath": "config/crd/ingress-controller",
+    "versionLimit": 4
+  }
+}

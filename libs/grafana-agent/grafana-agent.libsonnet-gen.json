@@ -1,35 +1,10 @@
 {
   "description": "grafana-agent jsonnet library",
   "groups": "grafana.com",
-  "specs": [
-    {
-      "output": "0.26.1",
-      "crds": [
-        "https://raw.githubusercontent.com/grafana/agent/v0.26.1/production/operator/crds/monitoring.grafana.com_grafanaagents.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.26.1/production/operator/crds/monitoring.grafana.com_logsinstances.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.26.1/production/operator/crds/monitoring.grafana.com_metricsinstances.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.26.1/production/operator/crds/monitoring.grafana.com_podlogs.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.26.1/production/operator/crds/monitoring.grafana.com_integrations.yaml"
-      ]
-    },
-    {
-      "output": "0.30.2",
-      "crds": [
-        "https://raw.githubusercontent.com/grafana/agent/v0.30.2/production/operator/crds/monitoring.grafana.com_grafanaagents.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.30.2/production/operator/crds/monitoring.grafana.com_logsinstances.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.30.2/production/operator/crds/monitoring.grafana.com_metricsinstances.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.30.2/production/operator/crds/monitoring.grafana.com_podlogs.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.30.2/production/operator/crds/monitoring.grafana.com_integrations.yaml"
-      ]
-    },
-    {
-      "output": "0.20.0",
-      "crds": [
-        "https://raw.githubusercontent.com/grafana/agent/v0.20.0/production/operator/crds/monitoring.grafana.com_grafanaagents.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.20.0/production/operator/crds/monitoring.grafana.com_logsinstances.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.20.0/production/operator/crds/monitoring.grafana.com_metricsinstances.yaml",
-        "https://raw.githubusercontent.com/grafana/agent/v0.20.0/production/operator/crds/monitoring.grafana.com_podlogs.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/grafana/agent",
+    "crdPath": "operations/agent-static-operator/crds",
+    "versionLimit": 4
+  }
 }

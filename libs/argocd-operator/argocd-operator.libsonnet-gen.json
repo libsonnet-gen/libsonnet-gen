@@ -1,39 +1,10 @@
 {
   "description": "argocd-operator jsonnet library",
   "groups": "argoproj.io",
-  "specs": [
-    {
-      "output": "0.12.2",
-      "crds": [
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.12.2/bundle/manifests/argoproj.io_applicationsets.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.12.2/bundle/manifests/argoproj.io_applications.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.12.2/bundle/manifests/argoproj.io_appprojects.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.12.2/bundle/manifests/argoproj.io_argocdexports.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.12.2/bundle/manifests/argoproj.io_argocds.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.12.2/bundle/manifests/argoproj.io_notificationsconfigurations.yaml"
-      ]
-    },
-    {
-      "output": "0.13.1",
-      "crds": [
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.13.1/bundle/manifests/argoproj.io_applicationsets.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.13.1/bundle/manifests/argoproj.io_applications.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.13.1/bundle/manifests/argoproj.io_appprojects.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.13.1/bundle/manifests/argoproj.io_argocdexports.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.13.1/bundle/manifests/argoproj.io_argocds.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.13.1/bundle/manifests/argoproj.io_notificationsconfigurations.yaml"
-      ]
-    },
-    {
-      "output": "0.14.1",
-      "crds": [
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.14.1/bundle/manifests/argoproj.io_applicationsets.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.14.1/bundle/manifests/argoproj.io_applications.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.14.1/bundle/manifests/argoproj.io_appprojects.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.14.1/bundle/manifests/argoproj.io_argocdexports.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.14.1/bundle/manifests/argoproj.io_argocds.yaml",
-        "https://raw.githubusercontent.com/argoproj-labs/argocd-operator/v0.14.1/bundle/manifests/argoproj.io_notificationsconfigurations.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/argoproj-labs/argocd-operator",
+    "crdPath": "bundle/manifests",
+    "versionLimit": 4
+  }
 }
