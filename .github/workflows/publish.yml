@@ -1,9 +1,6 @@
 name: publish
 
 on:
-  push:
-    branches: [main]
-    paths: ["libs/**"]
   workflow_dispatch:
     inputs:
       packages:
