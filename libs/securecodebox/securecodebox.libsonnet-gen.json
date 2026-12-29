@@ -1,6 +1,6 @@
 {
   "description": "securecodebox jsonnet library",
-  "prefix": "^io\\.securecodebox\\..*",
+  "groups": "securecodebox.io",
   "specs": [
     {
       "output": "3.7.0",

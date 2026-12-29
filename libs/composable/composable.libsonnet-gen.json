@@ -1,6 +1,6 @@
 {
   "description": "composable jsonnet library",
-  "prefix": "^com\\.ibm\\.ibmcloud\\..*",
+  "groups": "ibmcloud.ibm.com",
   "patchDir": "custom/helpers",
   "specs": [
     {

@@ -1,6 +1,6 @@
 {
   "description": "crossplane-provider-upjet-azure jsonnet library",
-  "prefix": "^io\\.upbound\\.m\\.azure\\..*",
+  "groups": "azure.m.upbound.io",
   "specs": [
     {
       "output": "upbound-provider-azure/namespaced",
@@ -1488,7 +1488,7 @@
     },
     {
       "output": "upbound-provider-azure/cluster",
-      "prefix": "^io\\.upbound\\.azure\\..*",
+      "groups": "azure.upbound.io",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-azure/v2.3.0/package/crds/alertsmanagement.azure.m.upbound.io_monitoralertprocessingruleactiongroups.yaml",
         "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-azure/v2.3.0/package/crds/alertsmanagement.azure.m.upbound.io_monitoralertprocessingrulesuppressions.yaml",

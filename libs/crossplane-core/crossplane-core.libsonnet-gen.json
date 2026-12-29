@@ -1,6 +1,6 @@
 {
   "description": "crossplane-core jsonnet library",
-  "prefix": "^io\\.crossplane\\.(ops|pkg|apiextensions|connection)\\..*",
+  "groups": ["ops.crossplane.io", "pkg.crossplane.io", "apiextensions.crossplane.io", "connection.crossplane.io"],
   "patchDir": "custom/crossplane",
   "specs": [
     {
@@ -11,35 +11,35 @@
     },
     {
       "output": "function-patch-and-transform/0.10.0",
-      "prefix": "^io\\.crossplane\\.fn\\.pt\\..*",
+      "groups": "pt.fn.crossplane.io",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/function-patch-and-transform/refs/tags/v0.10.0/package/input/pt.fn.crossplane.io_resources.yaml"
       ]
     },
     {
       "output": "function-cel-filter/0.1.1",
-      "prefix": "^io\\.crossplane\\.fn\\.cel\\..*",
+      "groups": "cel.fn.crossplane.io",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/function-cel-filter/refs/tags/v0.1.1/package/input/cel.fn.crossplane.io_filters.yaml"
       ]
     },
     {
       "output": "function-status-transformer/0.5.1",
-      "prefix": "^io\\.crossplane\\.fn\\.function-status-transformer\\..*",
+      "groups": "function-status-transformer.fn.crossplane.io",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/function-status-transformer/refs/tags/v0.5.1/package/input/function-status-transformer.fn.crossplane.io_statustransformations.yaml"
       ]
     },
     {
       "output": "function-go-templating/0.11.3",
-      "prefix": "^io\\.crossplane\\.fn\\.gotemplating\\..*",
+      "groups": "gotemplating.fn.crossplane.io",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/function-go-templating/refs/tags/v0.11.3/package/input/gotemplating.fn.crossplane.io_gotemplates.yaml"
       ]
     },
     {
       "output": "function-kcl/0.12.0",
-      "prefix": "^dev\\.kcl\\.krm\\..*",
+      "groups": "krm.kcl.dev",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/function-kcl/refs/tags/v0.12.0/package/input/krm.kcl.dev_kclinputs.yaml"
       ]

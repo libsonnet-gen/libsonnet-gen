@@ -71,8 +71,8 @@ func checkReferences(cfg *config.Config, shorthand bool) []config.Problem {
 			checkAuth(base+"helm", h.Auth)
 		}
 	}
-	if g := cfg.SpecGenerator; g != nil {
-		checkAuth("specGenerator", g.Auth)
+	if g := cfg.Discover; g != nil {
+		checkAuth("discover", g.Auth)
 	}
 	return ps
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -248,6 +249,69 @@ func TestOutdatedConfig(t *testing.T) {
 
 	write("broken", `{"type": "helm"}`)
 	_, _, err = run(t, "outdated", "--config", all)
-	require.ErrorContains(t, err, "either specs or specGenerator must be set")
+	require.ErrorContains(t, err, "either specs or discover must be set")
 	assert.NoFileExists(t, filepath.Join(root, lock.FileName), "outdated writes nothing")
+}
+
+func TestOutdatedConfigDiscover(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/o/r/releases":
+			_, _ = w.Write([]byte(`[{"tag_name": "v1.2.0", "assets": [{"name": "crds.yaml"}]}, {"tag_name": "v1.1.0", "assets": [{"name": "crds.yaml"}]}]`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(server.Close)
+	base, err := url.Parse(server.URL)
+	require.NoError(t, err)
+	oldTransport := http.DefaultTransport
+	http.DefaultTransport = apiRedirectTransport{base: base, next: oldTransport}
+	t.Cleanup(func() { http.DefaultTransport = oldTransport })
+
+	root := t.TempDir()
+	t.Chdir(root)
+	dir := filepath.Join(root, "libs", "disc")
+	require.NoError(t, os.MkdirAll(dir, 0o755))
+	cfgFile := filepath.Join(dir, "disc.libsonnet-gen.json")
+	cfg := `{"groups": "example.com", "discover": {"type": "github", "repo": "https://github.com/o/r", "assets": ["crds.yaml"], "versionLimit": 1}}`
+	require.NoError(t, os.WriteFile(cfgFile, []byte(cfg), 0o644))
+
+	lk := &lock.Lock{
+		LockVersion: lock.Version,
+		Generator:   "v0.7.0",
+		Libraries: map[string]*lock.Library{
+			"disc": {
+				Output: ".",
+				Versions: map[string]*lock.Entry{
+					"1.1.0": {Source: "v1.1.0"},
+				},
+			},
+		},
+	}
+	require.NoError(t, lk.Write(dir))
+
+	stdout, stderr, err := run(t, "outdated", "--config", cfgFile, "--json")
+	require.NoError(t, err, stderr)
+	var rows []map[string]string
+	require.NoError(t, json.Unmarshal([]byte(stdout), &rows))
+	assert.Equal(t, []map[string]string{
+		{"name": "disc", "current": "v1.1.0", "latest": "v1.2.0", "status": "missing"},
+	}, rows)
+}
+
+type apiRedirectTransport struct {
+	base *url.URL
+	next http.RoundTripper
+}
+
+func (t apiRedirectTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	clone := req.Clone(req.Context())
+	u := *req.URL
+	clone.URL = &u
+	if u.Host == "api.github.com" || u.Host == "github.com" || u.Host == "raw.githubusercontent.com" {
+		u.Scheme = t.base.Scheme
+		u.Host = t.base.Host
+	}
+	return t.next.RoundTrip(clone)
 }

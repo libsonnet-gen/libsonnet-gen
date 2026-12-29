@@ -1,6 +1,6 @@
 {
   "description": "gateway-api jsonnet library",
-  "prefix": "^io\\.k8s\\.networking\\.gateway\\..*",
+  "groups": "gateway.networking.k8s.io",
   "specs": [
     {
       "output": "0.8.1",
@@ -46,49 +46,49 @@
     },
     {
       "output": "0.8.1-experimental",
-      "prefix": "^io\\.(x-)?k8s\\.networking\\.gateway\\..*",
+      "groups": ["gateway.networking.k8s.io", "gateway.networking.x-k8s.io"],
       "crds": [
         "https://github.com/kubernetes-sigs/gateway-api/releases/download/v0.8.1/experimental-install.yaml"
       ]
     },
     {
       "output": "1.0.0-experimental",
-      "prefix": "^io\\.(x-)?k8s\\.networking\\.gateway\\..*",
+      "groups": ["gateway.networking.k8s.io", "gateway.networking.x-k8s.io"],
       "crds": [
         "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.0.0/experimental-install.yaml"
       ]
     },
     {
       "output": "1.1.0-experimental",
-      "prefix": "^io\\.(x-)?k8s\\.networking\\.gateway\\..*",
+      "groups": ["gateway.networking.k8s.io", "gateway.networking.x-k8s.io"],
       "crds": [
         "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.1.0/experimental-install.yaml"
       ]
     },
     {
       "output": "1.2.0-experimental",
-      "prefix": "^io\\.(x-)?k8s\\.networking\\.gateway\\..*",
+      "groups": ["gateway.networking.k8s.io", "gateway.networking.x-k8s.io"],
       "crds": [
         "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/experimental-install.yaml"
       ]
     },
     {
       "output": "1.3.0-experimental",
-      "prefix": "^io\\.(x-)?k8s\\.networking\\.gateway\\..*",
+      "groups": ["gateway.networking.k8s.io", "gateway.networking.x-k8s.io"],
       "crds": [
         "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.3.0/experimental-install.yaml"
       ]
     },
     {
       "output": "1.4.1-experimental",
-      "prefix": "^io\\.(x-)?k8s\\.networking\\.gateway\\..*",
+      "groups": ["gateway.networking.k8s.io", "gateway.networking.x-k8s.io"],
       "crds": [
         "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/experimental-install.yaml"
       ]
     },
     {
       "output": "1.5.1-experimental",
-      "prefix": "^io\\.(x-)?k8s\\.networking\\.gateway\\..*",
+      "groups": ["gateway.networking.k8s.io", "gateway.networking.x-k8s.io"],
       "crds": [
         "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.1/experimental-install.yaml"
       ]

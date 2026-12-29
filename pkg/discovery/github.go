@@ -15,12 +15,13 @@ import (
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 )
 
-// GitHub discovers CRD files in a GitHub repository for a set
-// of tagged versions.
+// GitHub discovers CRD files in a GitHub repository (from a directory tree or
+// release assets) for a set of tagged versions.
 type GitHub struct {
 	Owner           string
 	Repo            string
 	CrdPath         string
+	Assets          []string
 	VersionLimit    int
 	IncludeVersions *regexp.Regexp
 	DedupeCrds      bool
@@ -29,15 +30,16 @@ type GitHub struct {
 	// Pinned replaces listing with versions found earlier.
 	Pinned []config.Pin
 
-	// APIBaseURL and RawBaseURL default to api.github.com and
-	// raw.githubusercontent.com; overridable for tests / GitHub Enterprise.
-	APIBaseURL string
-	RawBaseURL string
-	Client     *fetch.Client
+	// APIBaseURL, RawBaseURL and DownloadBaseURL default to api.github.com,
+	// raw.githubusercontent.com and github.com; overridable for tests.
+	APIBaseURL      string
+	RawBaseURL      string
+	DownloadBaseURL string
+	Client          *fetch.Client
 }
 
-// NewGitHub creates a generator from a validated config.
-func NewGitHub(cfg config.TargetGenerator) (*GitHub, error) {
+// NewGitHub creates a discoverer from a validated config.
+func NewGitHub(cfg config.Discover) (*GitHub, error) {
 	owner, repo, err := config.ParseGitHubRepo(cfg.Repo)
 	if err != nil {
 		return nil, err
@@ -51,6 +53,7 @@ func NewGitHub(cfg config.TargetGenerator) (*GitHub, error) {
 		Owner:           owner,
 		Repo:            repo,
 		CrdPath:         cfg.CrdPath,
+		Assets:          []string(cfg.Assets),
 		VersionLimit:    config.DefaultVersionLimit,
 		IncludeVersions: include,
 		DedupeCrds:      true,
@@ -59,6 +62,7 @@ func NewGitHub(cfg config.TargetGenerator) (*GitHub, error) {
 		Pinned:          cfg.Pinned,
 		APIBaseURL:      "https://api.github.com",
 		RawBaseURL:      "https://raw.githubusercontent.com",
+		DownloadBaseURL: "https://github.com",
 		Client:          fetch.Default(),
 	}
 	if cfg.VersionLimit != nil {
@@ -86,6 +90,19 @@ type GitTag struct {
 	Commit Commit `json:"commit"`
 }
 
+// GitReleaseAsset is an asset entry of the GitHub releases API.
+type GitReleaseAsset struct {
+	Name               string `json:"name"`
+	BrowserDownloadURL string `json:"browser_download_url"`
+}
+
+// GitRelease is an entry of the GitHub releases API.
+type GitRelease struct {
+	TagName string            `json:"tag_name"`
+	Draft   bool              `json:"draft"`
+	Assets  []GitReleaseAsset `json:"assets"`
+}
+
 // TreeEntry is a file or directory of a GitHub tree.
 type TreeEntry struct {
 	Path string `json:"path"`
@@ -105,10 +122,28 @@ type versionInfo struct {
 	ref     string
 	output  string
 	treeSHA string
+	urls    []string
 }
 
 func (tg *GitHub) crdDir() string {
 	return strings.Trim(tg.CrdPath, "/")
+}
+
+func (tg *GitHub) outputVersion(name string) string {
+	if tg.VersionPrefix != "" && strings.HasPrefix(name, tg.VersionPrefix) {
+		return strings.TrimPrefix(name, tg.VersionPrefix)
+	}
+	return strings.TrimPrefix(name, "v")
+}
+
+func expandAsset(pattern, version, tag string) string {
+	r := strings.NewReplacer("{version}", version, "{tag}", tag)
+	return r.Replace(pattern)
+}
+
+func (tg *GitHub) assetDownloadURL(tag, name string) string {
+	return fmt.Sprintf("%s/%s/%s/releases/download/%s/%s",
+		tg.DownloadBaseURL, tg.Owner, tg.Repo, url.PathEscape(tag), url.PathEscape(name))
 }
 
 // crdTreeSHA returns the git tree SHA for the CRD directory at the given commit.
@@ -142,19 +177,25 @@ func (tg *GitHub) Targets(ctx context.Context) ([]config.Target, error) {
 	}
 	slog.Debug("discovering versions", slog.String("owner", tg.Owner), slog.String("repo", tg.Repo))
 
+	if len(tg.Assets) > 0 {
+		return tg.assetTargets(ctx)
+	}
+
 	var versions []versionInfo
 	var err error
 	switch {
 	case len(tg.Pinned) > 0:
 		for _, p := range tg.Pinned {
-			versions = append(versions, versionInfo{name: p.Version, ref: p.Ref, output: strings.TrimPrefix(p.Version, "v")})
+			versions = append(versions, versionInfo{
+				name: p.Version, ref: p.Ref, output: tg.outputVersion(p.Version), urls: p.URLs,
+			})
 		}
 	case len(tg.Versions) > 0:
 		for _, v := range tg.Versions {
 			versions = append(versions, versionInfo{
 				name:   v,
 				ref:    tg.VersionPrefix + v,
-				output: strings.TrimPrefix(v, "v"),
+				output: tg.outputVersion(v),
 			})
 		}
 	default:
@@ -176,6 +217,14 @@ func (tg *GitHub) Targets(ctx context.Context) ([]config.Target, error) {
 
 	specs := []config.Target{}
 	for _, v := range versions {
+		if len(v.urls) > 0 {
+			specs = append(specs, config.Target{
+				Output: v.output,
+				Crds:   v.urls,
+				Pin:    config.Pin{Version: v.name, Ref: v.ref},
+			})
+			continue
+		}
 		spec, err := tg.buildSpecForVersion(ctx, v)
 		if err != nil {
 			return nil, err
@@ -190,6 +239,120 @@ func (tg *GitHub) Targets(ctx context.Context) ([]config.Target, error) {
 		specs = append(specs, spec)
 	}
 
+	return specs, nil
+}
+
+func (tg *GitHub) assetTargets(ctx context.Context) ([]config.Target, error) {
+	var specs []config.Target
+	var err error
+	switch {
+	case len(tg.Pinned) > 0:
+		for _, p := range tg.Pinned {
+			ref := p.Ref
+			if ref == "" {
+				ref = p.Version
+			}
+			out := tg.outputVersion(p.Version)
+			urls := p.URLs
+			if len(urls) == 0 {
+				urls = make([]string, 0, len(tg.Assets))
+				for _, a := range tg.Assets {
+					urls = append(urls, tg.assetDownloadURL(ref, expandAsset(a, out, ref)))
+				}
+			}
+			specs = append(specs, config.Target{
+				Output: out,
+				Crds:   urls,
+				Pin:    config.Pin{Version: p.Version, Ref: ref},
+			})
+		}
+	case len(tg.Versions) > 0:
+		for _, v := range tg.Versions {
+			tag := tg.VersionPrefix + v
+			out := tg.outputVersion(v)
+			urls := make([]string, 0, len(tg.Assets))
+			for _, a := range tg.Assets {
+				urls = append(urls, tg.assetDownloadURL(tag, expandAsset(a, out, tag)))
+			}
+			specs = append(specs, config.Target{
+				Output: out,
+				Crds:   urls,
+				Pin:    config.Pin{Version: v, Ref: tag},
+			})
+		}
+	default:
+		specs, err = tg.collectReleaseTargets(ctx)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if len(specs) == 0 {
+		return nil, xerrors.Newf("no versions of %s/%s match %q", tg.Owner, tg.Repo, tg.IncludeVersions)
+	}
+
+	slog.Info("discovered versions",
+		slog.Int("count", len(specs)),
+		slog.String("newest", specs[0].Pin.Version),
+		slog.String("oldest", specs[len(specs)-1].Pin.Version),
+	)
+	return specs, nil
+}
+
+func (tg *GitHub) matchReleaseAssets(rel GitRelease) ([]string, bool, string) {
+	byName := make(map[string]string, len(rel.Assets))
+	for _, a := range rel.Assets {
+		byName[a.Name] = a.BrowserDownloadURL
+	}
+	out := tg.outputVersion(rel.TagName)
+	urls := make([]string, 0, len(tg.Assets))
+	for _, pattern := range tg.Assets {
+		want := expandAsset(pattern, out, rel.TagName)
+		dl, ok := byName[want]
+		if !ok {
+			return nil, false, want
+		}
+		if dl == "" {
+			dl = tg.assetDownloadURL(rel.TagName, want)
+		}
+		urls = append(urls, dl)
+	}
+	return urls, true, ""
+}
+
+func (tg *GitHub) collectReleaseTargets(ctx context.Context) ([]config.Target, error) {
+	var specs []config.Target
+	next := fmt.Sprintf("%s/repos/%s/%s/releases?per_page=100", tg.APIBaseURL, tg.Owner, tg.Repo)
+	for next != "" && len(specs) < tg.VersionLimit {
+		body, hdr, err := tg.Client.GetWithHeader(ctx, next, nil)
+		if err != nil {
+			return nil, xerrors.Newf("failed to list releases: %w", err)
+		}
+		var releases []GitRelease
+		if err := json.Unmarshal(body, &releases); err != nil {
+			return nil, xerrors.Newf("failed to parse releases response: %w", err)
+		}
+		for _, rel := range releases {
+			if len(specs) >= tg.VersionLimit {
+				break
+			}
+			if rel.Draft || !tg.IncludeVersions.MatchString(rel.TagName) {
+				continue
+			}
+			urls, ok, missing := tg.matchReleaseAssets(rel)
+			if !ok {
+				slog.Warn("release asset not found, skipping version",
+					slog.String("version", rel.TagName), slog.String("asset", missing))
+				continue
+			}
+			specs = append(specs, config.Target{
+				Output: tg.outputVersion(rel.TagName),
+				Crds:   urls,
+				Pin:    config.Pin{Version: rel.TagName, Ref: rel.TagName},
+			})
+		}
+		next = nextPageURL(hdr.Get("Link"))
+	}
 	return specs, nil
 }
 
@@ -261,7 +424,7 @@ func (tg *GitHub) collectVersions(ctx context.Context) ([]versionInfo, error) {
 			v := versionInfo{
 				name:   gt.Name,
 				ref:    gt.Commit.Sha,
-				output: strings.TrimPrefix(gt.Name, "v"),
+				output: tg.outputVersion(gt.Name),
 			}
 
 			if tg.DedupeCrds {

@@ -1,6 +1,6 @@
 {
   "description": "cert-manager jsonnet library",
-  "prefix": "^io\\.cert-manager\\..*",
+  "groups": "cert-manager.io",
   "specs": [
     {
       "output": "1.19.1",

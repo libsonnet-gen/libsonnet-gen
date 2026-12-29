@@ -68,7 +68,7 @@ type Row struct {
 // whose versions cannot be listed (static URLs, local files).
 func Candidates(ctx context.Context, root string, lib *manifest.Library, auth credentials.Options) (versions []string, ok bool, err error) {
 	c := lib.Config
-	if g := c.SpecGenerator; g != nil {
+	if g := c.Discover; g != nil {
 		lister := func(ctx context.Context, repo, chart string) ([]string, error) {
 			a, err := credentials.FromConfig(auth, g.Auth, root)
 			if err != nil {
@@ -101,9 +101,9 @@ func Candidates(ctx context.Context, root string, lib *manifest.Library, auth cr
 }
 
 // Listable reports whether a library's upstream versions can be listed: a
-// spec generator, or a chart from a repository or an OCI registry.
+// discover block, or a chart from a repository or an OCI registry.
 func Listable(lib *manifest.Library) bool {
-	return lib.Config.SpecGenerator != nil || chartOf(lib.Config) != nil
+	return lib.Config.Discover != nil || chartOf(lib.Config) != nil
 }
 
 // chartOf returns the chart of a library's first Helm target whose versions
@@ -180,7 +180,7 @@ func outdatedReleases(ctx context.Context, lib *manifest.Library, lister *discov
 	return rows
 }
 
-// outdatedVersions compares the versions of a spec generator or Helm chart
+// outdatedVersions compares the versions of a discover block or Helm chart
 // with those listed upstream.
 func outdatedVersions(ctx context.Context, root string, lk *lock.Lock, lib *manifest.Library, auth credentials.Options) Row {
 	row := Row{Name: lib.Name}
@@ -204,7 +204,7 @@ func outdatedVersions(ctx context.Context, root string, lk *lock.Lock, lib *mani
 		}
 	}
 	if len(current) == 0 {
-		if g := lib.Config.SpecGenerator; g != nil {
+		if g := lib.Config.Discover; g != nil {
 			current = g.Versions
 		} else {
 			current = chartVersions(lib.Config)
@@ -222,9 +222,9 @@ func outdatedVersions(ctx context.Context, root string, lk *lock.Lock, lib *mani
 	}
 
 	switch {
-	case lib.Config.SpecGenerator != nil && !slices.ContainsFunc(current, func(c string) bool { return sameVersion(c, row.Latest) }):
+	case lib.Config.Discover != nil && !slices.ContainsFunc(current, func(c string) bool { return sameVersion(c, row.Latest) }):
 		row.Status = StatusMissing
-	case lib.Config.SpecGenerator == nil && !sameVersion(row.Current, row.Latest):
+	case lib.Config.Discover == nil && !sameVersion(row.Current, row.Latest):
 		row.Status = StatusOutdated
 	default:
 		row.Status = StatusUpToDate
@@ -235,16 +235,16 @@ func outdatedVersions(ctx context.Context, root string, lk *lock.Lock, lib *mani
 // Pin is a version written in the manifest, at Path below "libraries".
 type Pin struct {
 	Path  []string
-	Value any // string, or []string for specGenerator.versions
+	Value any // string, or []string for discover.versions
 }
 
 // Pins returns the versions pinned in a library's entry: helm.version of
-// its targets and specGenerator.versions.
+// its targets and discover.versions.
 func Pins(lib *manifest.Library) []Pin {
 	c := lib.Config
-	if g := c.SpecGenerator; g != nil {
+	if g := c.Discover; g != nil {
 		if len(g.Versions) > 0 {
-			return []Pin{{Path: []string{lib.Name, "specGenerator", "versions"}, Value: g.Versions}}
+			return []Pin{{Path: []string{lib.Name, "discover", "versions"}, Value: g.Versions}}
 		}
 		return nil
 	}

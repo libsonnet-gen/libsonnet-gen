@@ -1,6 +1,6 @@
 {
   "description": "fluxcd jsonnet library",
-  "prefix": "^io\\.fluxcd\\.toolkit\\..*",
+  "groups": "toolkit.fluxcd.io",
   "specs": [
     {
       "output": "2.6.4",

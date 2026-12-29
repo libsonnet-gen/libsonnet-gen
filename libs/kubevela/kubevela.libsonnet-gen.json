@@ -1,6 +1,6 @@
 {
   "description": "kubevela jsonnet library",
-  "prefix": "^dev\\.oam\\..*",
+  "groups": "oam.dev",
   "specs": [
     {
       "output": "1.4.14",

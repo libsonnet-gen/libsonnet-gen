@@ -1,6 +1,6 @@
 {
   "description": "spicedb-operator jsonnet library",
-  "prefix": "^com\\.authzed\\..*",
+  "groups": "authzed.com",
   "specs": [
     {
       "output": "1.14.0",

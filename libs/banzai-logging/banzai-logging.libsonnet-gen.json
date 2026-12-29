@@ -1,6 +1,6 @@
 {
   "description": "banzai-logging jsonnet library",
-  "prefix": "^io\\.banzaicloud\\.logging\\..*",
+  "groups": "logging.banzaicloud.io",
   "specs": [
     {
       "output": "3.17.10",

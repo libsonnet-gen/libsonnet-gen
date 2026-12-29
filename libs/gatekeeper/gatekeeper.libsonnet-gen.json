@@ -1,6 +1,6 @@
 {
   "description": "gatekeeper jsonnet library",
-  "prefix": "^sh\\.gatekeeper\\..*",
+  "groups": "gatekeeper.sh",
   "specs": [
     {
       "output": "3.12.0",

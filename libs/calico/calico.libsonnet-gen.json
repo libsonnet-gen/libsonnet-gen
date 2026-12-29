@@ -1,6 +1,6 @@
 {
   "description": "calico jsonnet library",
-  "prefix": "^org\\.projectcalico\\.crd\\..*",
+  "groups": "crd.projectcalico.org",
   "specs": [
     {
       "output": "3.28.1",

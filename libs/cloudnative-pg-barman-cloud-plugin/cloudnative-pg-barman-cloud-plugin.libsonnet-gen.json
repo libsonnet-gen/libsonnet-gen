@@ -1,6 +1,6 @@
 {
   "description": "cloudnative-pg-barman-cloud-plugin jsonnet library",
-  "prefix": "^io\\.cnpg\\.barmancloud\\..*",
+  "groups": "barmancloud.cnpg.io",
   "specs": [
     {
       "output": "v0.6.0",

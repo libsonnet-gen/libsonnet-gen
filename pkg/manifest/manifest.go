@@ -201,8 +201,8 @@ func parseEntry(name string, raw json.RawMessage, root string) (*Library, []Prob
 	cfg := e.Config
 	shorthand := shorthandFields(e)
 	if len(shorthand) > 0 {
-		if cfg.Specs != nil || cfg.SpecGenerator != nil {
-			add("", "%s cannot be combined with specs or specGenerator", strings.Join(shorthand, ", "))
+		if cfg.Specs != nil || cfg.Discover != nil {
+			add("", "%s cannot be combined with specs or discover", strings.Join(shorthand, ", "))
 			return nil, ps
 		}
 		cfg.Specs = []config.Target{{Crds: e.Crds, Openapi: e.Openapi, Schema: e.Schema, Helm: e.Helm}}

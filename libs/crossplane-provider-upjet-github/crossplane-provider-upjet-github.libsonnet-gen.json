@@ -1,6 +1,6 @@
 {
   "description": "crossplane-provider-upjet-github jsonnet library",
-  "prefix": "^io\\.upbound\\.m\\.github\\..*",
+  "groups": "github.m.upbound.io",
   "specs": [
     {
       "output": "upbound-provider-github/namespaced",
@@ -86,7 +86,7 @@
     },
     {
       "output": "upbound-provider-github/cluster",
-      "prefix": "^io\\.upbound\\.github\\..*",
+      "groups": "github.upbound.io",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-github/v0.19.0/package/crds/actions.github.m.upbound.io_actionssecrets.yaml",
         "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-github/v0.19.0/package/crds/actions.github.m.upbound.io_actionsvariables.yaml",

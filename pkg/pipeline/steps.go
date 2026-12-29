@@ -27,7 +27,7 @@ import (
 )
 
 func kubernetesStep(ctx context.Context, cfg *config.Config, t *config.Target, _ Options) (library.Files, error) {
-	prefix := cfg.TargetPrefix(t)
+	groups := cfg.TargetGroups(t)
 
 	defs := make(swagger.Definitions)
 	load := func(loader swagger.Loader, kind string, locations []string) error {
@@ -49,7 +49,7 @@ func kubernetesStep(ctx context.Context, cfg *config.Config, t *config.Target, _
 	}
 
 	return kubernetes.Library(defs, kubernetes.Options{
-		Prefix: prefix, LibName: cfg.LibName, Version: t.Output, Description: cfg.Description,
+		Groups: groups, LibName: cfg.LibName, Version: t.Output, Description: cfg.Description,
 	})
 }
 

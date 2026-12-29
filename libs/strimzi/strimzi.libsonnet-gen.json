@@ -1,6 +1,6 @@
 {
   "description": "strimzi jsonnet library",
-  "prefix": "^io\\.strimzi\\..*",
+  "groups": "strimzi.io",
   "specs": [
     {
       "output": "0.50.1",

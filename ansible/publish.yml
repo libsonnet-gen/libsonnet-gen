@@ -91,6 +91,21 @@
         chdir: "{{ checkout }}"
       changed_when: false
 
+    - name: Discover generated versions
+      ansible.builtin.shell: |
+        set -eu
+        find . -mindepth 2 -maxdepth 2 -name main.libsonnet -printf '%h\n' | sed 's|^\./||' | sort -Vr
+      args:
+        chdir: "{{ checkout }}"
+      register: generated_versions
+      changed_when: false
+      when: versions | length == 0
+
+    - name: Record discovered versions
+      ansible.builtin.set_fact:
+        versions: "{{ generated_versions.stdout_lines }}"
+      when: versions | length == 0
+
     - name: Write the README
       ansible.builtin.template:
         src: README.md.j2

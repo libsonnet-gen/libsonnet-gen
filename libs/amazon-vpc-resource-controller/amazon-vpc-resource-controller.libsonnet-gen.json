@@ -1,6 +1,6 @@
 {
   "description": "amazon-vpc-resource-controller jsonnet library",
-  "prefix": "^aws\\.k8s\\.vpcresources\\..*",
+  "groups": "vpcresources.k8s.aws",
   "specs": [
     {
       "output": "1.2.2",

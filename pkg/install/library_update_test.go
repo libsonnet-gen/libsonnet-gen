@@ -44,7 +44,7 @@ func TestPlanLibraryUpdate(t *testing.T) {
 
 	data := []byte(`{
   "description": "cert-manager jsonnet library",
-  "prefix": "^io\\.cert-manager\\..*",
+  "groups": "cert-manager.io",
   "specs": [
     {
       "output": "1.19.1",
@@ -68,7 +68,7 @@ func TestPlanLibraryUpdate(t *testing.T) {
 	require.NotNil(t, update)
 	assert.Equal(t, int32(4), requests.Load(), "one series listing and one asset check per changed target")
 	assert.Contains(t, string(update.Data), `"description": "cert-manager jsonnet library"`)
-	assert.Contains(t, string(update.Data), `"prefix": "^io\\.cert-manager\\..*"`)
+	assert.Contains(t, string(update.Data), `"groups": "cert-manager.io"`)
 	assert.NotContains(t, string(update.Data), "1.19.1")
 	assert.NotContains(t, string(update.Data), "1.18.3")
 	assert.Equal(t, []string{"1.20.0", "1.19.2", "1.18.4"}, targetOutputs(update.Config))

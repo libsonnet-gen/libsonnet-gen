@@ -1,6 +1,6 @@
 {
   "description": "crossplane-provider-upjet-aws jsonnet library",
-  "prefix": "^io\\.upbound\\.m\\.aws\\..*",
+  "groups": "aws.m.upbound.io",
   "specs": [
     {
       "output": "upbound-provider-aws/namespaced",
@@ -1968,7 +1968,7 @@
     },
     {
       "output": "upbound-provider-aws/cluster",
-      "prefix": "^io\\.upbound\\.aws\\..*",
+      "groups": "aws.upbound.io",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-aws/v2.3.0/package/crds/accessanalyzer.aws.m.upbound.io_analyzers.yaml",
         "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-aws/v2.3.0/package/crds/accessanalyzer.aws.m.upbound.io_archiverules.yaml",

@@ -1,6 +1,6 @@
 {
   "description": "upbound-provider-opentofu jsonnet library",
-  "prefix": "^io\\.upbound\\.opentofu\\..*",
+  "groups": "opentofu.upbound.io",
   "specs": [
     {
       "output": "provider-opentofu/0.2.3",

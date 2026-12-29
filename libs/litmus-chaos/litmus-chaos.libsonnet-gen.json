@@ -1,6 +1,6 @@
 {
   "description": "litmus-chaos jsonnet library",
-  "prefix": "^io\\.litmuschaos\\..*",
+  "groups": "litmuschaos.io",
   "specs": [
     {
       "output": "2.8.0",

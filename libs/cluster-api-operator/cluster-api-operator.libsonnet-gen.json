@@ -1,6 +1,6 @@
 {
   "description": "cluster-api-operator jsonnet library",
-  "prefix": "^io\\.x-k8s\\.cluster\\.operator\\..*",
+  "groups": "operator.cluster.x-k8s.io",
   "specs": [
     {
       "output": "v0.27.0",

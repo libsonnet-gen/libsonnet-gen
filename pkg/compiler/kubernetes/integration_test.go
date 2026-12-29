@@ -16,20 +16,28 @@ import (
 type k8sTestCase struct {
 	version string
 	swagger string
-	prefix  string
+	groups  []string
 }
 
 var k8sTestCases = []k8sTestCase{
 	{
 		version: "1.35",
 		swagger: "k8s-swagger-1.35.json",
-		prefix:  "^io\\.k8s\\.(api|(kube-aggregator|apimachinery)\\.pkg\\.apis)\\..*",
+		groups: []string{
+			"api.k8s.io",
+			"apis.pkg.kube-aggregator.k8s.io",
+			"apis.pkg.apimachinery.k8s.io",
+		},
 	},
 	// Add more versions here:
 	// {
 	// 	version: "1.34",
 	// 	swagger: "k8s-swagger-1.34.json",
-	// 	prefix:  "^io\\.k8s\\.(api|(kube-aggregator|apimachinery)\\.pkg\\.apis)\\..*",
+	// 	groups: []string{
+	// 		"api.k8s.io",
+	// 		"apis.pkg.kube-aggregator.k8s.io",
+	// 		"apis.pkg.apimachinery.k8s.io",
+	// 	},
 	// },
 }
 
@@ -54,7 +62,7 @@ func TestK8sSwagger_FullPipeline(t *testing.T) {
 			}
 
 			files, err := kubernetes.Library(defs, kubernetes.Options{
-				Prefix: tc.prefix, LibName: "k8s", Version: tc.version, Description: "k8s jsonnet library",
+				Groups: tc.groups, LibName: "k8s", Version: tc.version, Description: "k8s jsonnet library",
 			})
 			if err != nil {
 				t.Fatal(err)

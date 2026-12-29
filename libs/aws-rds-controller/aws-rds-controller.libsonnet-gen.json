@@ -1,5 +1,6 @@
 {
   "description": "aws-rds-controller jsonnet library",
+  "groups": "services.k8s.aws",
   "specs": [
     {
       "output": "1.4.12",

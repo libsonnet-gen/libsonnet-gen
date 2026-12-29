@@ -1,6 +1,6 @@
 {
   "description": "envoy-gateway jsonnet library",
-  "prefix": "^io\\.envoyproxy\\.gateway\\..*",
+  "groups": "gateway.envoyproxy.io",
   "specs": [
     {
       "output": "v1.5.9",

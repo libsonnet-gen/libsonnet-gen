@@ -1,6 +1,6 @@
 {
   "description": "kueue jsonnet library",
-  "prefix": "^io\\.x-k8s\\.kueue\\..*",
+  "groups": "kueue.x-k8s.io",
   "specs": [
     {
       "output": "0.14.3",

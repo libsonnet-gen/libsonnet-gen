@@ -1,6 +1,6 @@
 {
   "description": "aiven jsonnet library",
-  "prefix": "^io\\.aiven\\..*",
+  "groups": "aiven.io",
   "specs": [
     {
       "output": "0.3.0",

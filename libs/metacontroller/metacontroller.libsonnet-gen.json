@@ -1,6 +1,6 @@
 {
   "description": "metacontroller jsonnet library",
-  "prefix": "^io\\.k8s\\.metacontroller\\..*",
+  "groups": "metacontroller.k8s.io",
   "specs": [
     {
       "output": "4.12.5",

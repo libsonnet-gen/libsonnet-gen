@@ -1,6 +1,6 @@
 {
   "description": "argo-workflows jsonnet library",
-  "prefix": "^io\\.argoproj\\..*",
+  "groups": "argoproj.io",
   "specs": [
     {
       "output": "3.5.2",

@@ -1,6 +1,6 @@
 {
   "description": "kyverno jsonnet library",
-  "prefix": "^io\\.kyverno\\..*",
+  "groups": "kyverno.io",
   "specs": [
     {
       "output": "1.6.2",

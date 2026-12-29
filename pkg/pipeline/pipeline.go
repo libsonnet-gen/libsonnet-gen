@@ -8,6 +8,7 @@ package pipeline
 import (
 	"context"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/discovery"
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/library"
+	"github.com/libsonnet-gen/libsonnet-gen/pkg/lock"
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/fetch"
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm"
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/source/helm/credentials"
@@ -32,14 +34,49 @@ type Options struct {
 	HelmAuth credentials.Options
 }
 
-// FromConfigFile generates all targets of a config file.
+// FromConfigFile generates all targets of a config file. For a library using
+// discover, versions recorded in a sibling libsonnet-gen.lock are replayed.
 func FromConfigFile(ctx context.Context, path string, opts Options) error {
 	cfg, err := config.Load(path)
 	if err != nil {
 		return err
 	}
+	if cfg.Discover != nil && len(cfg.Discover.Pinned) == 0 {
+		if lk, err := lock.Read(cfg.Dir); err == nil {
+			if locked := lk.Libraries[cfg.LibName]; locked != nil && len(locked.Versions) > 0 {
+				PinFromLock(cfg, locked)
+			}
+		} else {
+			slog.Warn("ignoring unreadable lock file", slog.String("dir", cfg.Dir), slog.Any("error", err))
+		}
+	}
 	slog.Debug("loaded config", slog.String("file", path), slog.String("type", cfg.Type))
 	return FromConfig(ctx, cfg, opts)
+}
+
+// PinFromLock makes cfg generate the versions recorded in locked: discovered
+// versions at their refs and recorded URLs, and unversioned charts at their
+// resolved versions.
+func PinFromLock(cfg *config.Config, locked *lock.Library) {
+	if g := cfg.Discover; g != nil {
+		for _, out := range slices.Sorted(maps.Keys(locked.Versions)) {
+			v := locked.Versions[out]
+			var urls []string
+			for _, u := range slices.Sorted(maps.Keys(v.Fetched)) {
+				if strings.HasPrefix(u, "http://") || strings.HasPrefix(u, "https://") {
+					urls = append(urls, u)
+				}
+			}
+			g.Pinned = append(g.Pinned, config.Pin{Version: v.Source, Ref: v.Ref, URLs: urls})
+		}
+		return
+	}
+	for i := range cfg.Specs {
+		t := &cfg.Specs[i]
+		if v := locked.Versions[t.Output]; v != nil && t.Helm != nil && t.Helm.Version == "" {
+			t.Helm.Version = v.Source
+		}
+	}
 }
 
 // FromConfig generates all targets of a loaded config. A failing target does
@@ -78,25 +115,25 @@ func FromConfig(ctx context.Context, cfg *config.Config, opts Options) error {
 }
 
 // Targets returns the targets of cfg: its specs, or the targets found by its
-// spec generator.
+// discover block.
 func Targets(ctx context.Context, cfg *config.Config, opts Options) ([]config.Target, error) {
-	if cfg.SpecGenerator == nil {
+	if cfg.Discover == nil {
 		return cfg.Specs, nil
 	}
 	listHelmVersions := func(ctx context.Context, repo, chart string) ([]string, error) {
-		auth, err := credentials.FromConfig(opts.HelmAuth, cfg.SpecGenerator.Auth, cfg.Dir)
+		auth, err := credentials.FromConfig(opts.HelmAuth, cfg.Discover.Auth, cfg.Dir)
 		if err != nil {
 			return nil, err
 		}
 		return helm.ListVersions(ctx, repo, chart, auth)
 	}
-	d, err := discovery.New(*cfg.SpecGenerator, listHelmVersions)
+	d, err := discovery.New(*cfg.Discover, listHelmVersions)
 	if err != nil {
-		return nil, xerrors.Newf("spec generator: %w", err)
+		return nil, xerrors.Newf("discover: %w", err)
 	}
 	targets, err := d.Targets(ctx)
 	if err != nil {
-		return nil, xerrors.Newf("spec generator: %w", err)
+		return nil, xerrors.Newf("discover: %w", err)
 	}
 	return targets, nil
 }

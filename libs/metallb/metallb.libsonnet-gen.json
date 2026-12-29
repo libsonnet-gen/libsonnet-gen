@@ -1,6 +1,6 @@
 {
   "description": "metallb jsonnet library",
-  "prefix": "^io\\.metallb\\..*",
+  "groups": "metallb.io",
   "specs": [
     {
       "output": "0.14.8",

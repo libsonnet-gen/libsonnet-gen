@@ -1,6 +1,6 @@
 {
   "description": "tektoncd jsonnet library",
-  "prefix": "^dev\\.tekton.*",
+  "groups": "tekton.dev",
   "specs": [
     {
       "output": "0.62.1",

@@ -58,7 +58,7 @@ func TestValidate(t *testing.T) {
 
 	root := t.TempDir()
 	writeManifest(t, root, `{"libraries": {
-		"widgets": {"output": "lib/widgets", "prefix": "^com\\.example\\..*", "crds": ["`+testdata(t, "widgets.crd.yaml")+`", "`+srv.URL+`/crd.yaml"]},
+		"widgets": {"output": "lib/widgets", "groups": "example.com", "crds": ["`+testdata(t, "widgets.crd.yaml")+`", "`+srv.URL+`/crd.yaml"]},
 		"podinfo": {"output": "lib/podinfo", "type": "helm", "helm": {"chart": "oci://ghcr.io/stefanprodan/charts/podinfo"}},
 		"pet": {"output": "lib/pet", "type": "openapi", "openapi": "`+srv.URL+`/openapi.json"}
 	}}`)
@@ -117,7 +117,7 @@ func TestInstall(t *testing.T) {
 	root := t.TempDir()
 	require.NoError(t, os.CopyFS(root, os.DirFS(testdata(t, ""))))
 	entries := map[string]string{
-		"widgets": `{"prefix": "^com\\.example\\..*", "patchDir": "custom", "specs": [{"output": "1.0", "crds": ["widgets.crd.yaml"]}, {"output": "2.0", "crds": ["widgets.crd.yaml"]}]}`,
+		"widgets": `{"groups": "example.com", "patchDir": "custom", "specs": [{"output": "1.0", "crds": ["widgets.crd.yaml"]}, {"output": "2.0", "crds": ["widgets.crd.yaml"]}]}`,
 		"values":  `{"type": "helm", "description": "chart values", "specs": [{"helm": {"chart": "chart"}}]}`,
 		"s":       `{"type": "jsonschema", "specs": [{"schema": "schema.json"}]}`,
 	}

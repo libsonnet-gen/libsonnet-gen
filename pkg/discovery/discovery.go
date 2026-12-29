@@ -20,14 +20,14 @@ type Discoverer interface {
 // helm.ListVersions).
 type VersionLister func(ctx context.Context, repo, chart string) ([]string, error)
 
-// New returns the discoverer for the given spec generator config.
-func New(cfg config.TargetGenerator, helmLister VersionLister) (Discoverer, error) {
+// New returns the discoverer for the given discovery config.
+func New(cfg config.Discover, helmLister VersionLister) (Discoverer, error) {
 	switch cfg.Type {
 	case config.GeneratorGitHub:
 		return NewGitHub(cfg)
 	case config.GeneratorHelm:
 		return NewHelm(cfg, helmLister)
 	default:
-		return nil, xerrors.Newf("unknown spec generator type: %s", cfg.Type)
+		return nil, xerrors.Newf("unknown discover type: %s", cfg.Type)
 	}
 }

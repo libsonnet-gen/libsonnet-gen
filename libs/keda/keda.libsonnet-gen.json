@@ -1,6 +1,6 @@
 {
   "description": "keda jsonnet library",
-  "prefix": "^sh\\.keda\\..*",
+  "groups": "keda.sh",
   "specs": [
     {
       "output": "2.10.1",

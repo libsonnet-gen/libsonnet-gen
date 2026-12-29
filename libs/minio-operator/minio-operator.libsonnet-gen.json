@@ -1,6 +1,6 @@
 {
   "description": "minio-operator jsonnet library",
-  "prefix": "^io\\.min\\..*",
+  "groups": "min.io",
   "specs": [
     {
       "output": "v6.0.0",

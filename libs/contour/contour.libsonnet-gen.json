@@ -1,6 +1,6 @@
 {
   "description": "contour jsonnet library",
-  "prefix": "^io\\.projectcontour\\..*",
+  "groups": "projectcontour.io",
   "specs": [
     {
       "output": "1.33.3",

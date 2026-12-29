@@ -1,6 +1,6 @@
 {
   "description": "nats jsonnet library",
-  "prefix": "^io\\.nats\\.jetstream\\..*",
+  "groups": "jetstream.nats.io",
   "specs": [
     {
       "output": "0.20.1",

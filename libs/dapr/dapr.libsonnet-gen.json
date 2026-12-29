@@ -1,6 +1,6 @@
 {
   "description": "dapr jsonnet library",
-  "prefix": "^io\\.dapr\\..*",
+  "groups": "dapr.io",
   "specs": [
     {
       "output": "1.16.8",

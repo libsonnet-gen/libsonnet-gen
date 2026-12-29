@@ -103,7 +103,7 @@ func entries(u *upstream) string {
 		"app": {"output": "lib/app", "type": "helm", "helm": {"chart": "app", "repo": "` + u.URL + `", "schemaMode": "infer"}},
 		"remote": {"output": "lib/remote", "type": "jsonschema", "schema": "` + u.URL + `/schema.json"},
 		"local": {"output": "lib/local", "type": "jsonschema", "schema": "schemas/local.json"},
-		"widgets": {"output": "lib/widgets", "prefix": "^com\\.example\\..*", "specs": [{"output": "1.0", "crds": ["` + u.URL + `/crd.yaml"]}, {"output": "2.0", "crds": ["` + u.URL + `/crd.yaml"]}]}`
+		"widgets": {"output": "lib/widgets", "groups": "example.com", "specs": [{"output": "1.0", "crds": ["` + u.URL + `/crd.yaml"]}, {"output": "2.0", "crds": ["` + u.URL + `/crd.yaml"]}]}`
 }
 
 func install(t *testing.T, root string, opts Options) map[string]Result {
@@ -232,7 +232,7 @@ func TestInstall_Prune(t *testing.T) {
 	// remove "remote" and "local", and version 1.0 of "widgets"
 	setManifest(t, root, `
 		"app": {"output": "lib/app", "type": "helm", "helm": {"chart": "app", "repo": "`+u.URL+`", "schemaMode": "infer"}},
-		"widgets": {"output": "lib/widgets", "prefix": "^com\\.example\\..*", "specs": [{"output": "2.0", "crds": ["`+u.URL+`/crd.yaml"]}]}`)
+		"widgets": {"output": "lib/widgets", "groups": "example.com", "specs": [{"output": "2.0", "crds": ["`+u.URL+`/crd.yaml"]}]}`)
 	rs := install(t, root, Options{})
 	assert.Equal(t, map[string]Outcome{"app": UpToDate, "remote": Pruned, "local": Pruned, "widgets": Generated}, outcomes(rs))
 	assert.NoDirExists(t, filepath.Join(root, "lib", "remote"))

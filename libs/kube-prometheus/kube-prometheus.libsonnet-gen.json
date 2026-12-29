@@ -1,6 +1,6 @@
 {
   "description": "kube-prometheus jsonnet library",
-  "prefix": "^com\\.coreos\\.monitoring\\..*",
+  "groups": "monitoring.coreos.com",
   "patchDir": "custom/monitoring",
   "specs": [
     {

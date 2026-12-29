@@ -1,6 +1,6 @@
 {
   "description": "argocd-operator jsonnet library",
-  "prefix": "^io\\.argoproj\\..*",
+  "groups": "argoproj.io",
   "specs": [
     {
       "output": "0.12.2",

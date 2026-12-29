@@ -1,6 +1,6 @@
 {
   "description": "grafana-alloy jsonnet library",
-  "prefix": "^com\\.grafana\\..*",
+  "groups": "grafana.com",
   "specs": [
     {
       "output": "1.6.1",

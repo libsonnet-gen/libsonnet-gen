@@ -1,6 +1,6 @@
 {
   "description": "k8s jsonnet library",
-  "prefix": "^io\\.k8s\\.(api|(kube-aggregator|apimachinery)\\.pkg\\.apis)\\..*",
+  "groups": ["api.k8s.io", "apis.pkg.kube-aggregator.k8s.io", "apis.pkg.apimachinery.k8s.io"],
   "patchDir": "custom/core",
   "specs": [
     {

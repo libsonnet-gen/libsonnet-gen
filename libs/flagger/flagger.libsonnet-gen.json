@@ -1,6 +1,6 @@
 {
   "description": "flagger jsonnet library",
-  "prefix": "^app\\.flagger\\..*",
+  "groups": "flagger.app",
   "specs": [
     {
       "output": "1.38.0",

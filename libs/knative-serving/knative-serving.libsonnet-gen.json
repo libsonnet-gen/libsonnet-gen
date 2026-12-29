@@ -1,6 +1,6 @@
 {
   "description": "knative-serving jsonnet library",
-  "prefix": "^dev\\.knative\\..*",
+  "groups": "knative.dev",
   "patchDir": "custom/serving",
   "specs": [
     {

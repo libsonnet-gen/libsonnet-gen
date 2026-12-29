@@ -1,6 +1,6 @@
 {
   "description": "crossplane-provider-upjet-gcp jsonnet library",
-  "prefix": "^io\\.upbound\\.m\\.gcp\\..*",
+  "groups": "gcp.m.upbound.io",
   "specs": [
     {
       "output": "upbound-provider-gcp/namespaced",
@@ -808,7 +808,7 @@
     },
     {
       "output": "upbound-provider-gcp/cluster",
-      "prefix": "^io\\.upbound\\.gcp\\..*",
+      "groups": "gcp.upbound.io",
       "crds": [
         "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-gcp/v2.4.0/package/crds/accesscontextmanager.gcp.m.upbound.io_accesslevelconditions.yaml",
         "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-gcp/v2.4.0/package/crds/accesscontextmanager.gcp.m.upbound.io_accesslevels.yaml",

@@ -1,6 +1,6 @@
 {
   "description": "mysql-operator jsonnet library",
-  "prefix": "^com\\.oracle\\.mysql\\..*",
+  "groups": "mysql.oracle.com",
   "specs": [
     {
       "output": "2.1.1",

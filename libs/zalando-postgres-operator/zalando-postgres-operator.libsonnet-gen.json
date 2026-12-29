@@ -1,6 +1,6 @@
 {
   "description": "zalando-postgres-operator jsonnet library",
-  "prefix": "^do\\.zalan\\.acid\\..*",
+  "groups": "acid.zalan.do",
   "specs": [
     {
       "output": "1.14.0",

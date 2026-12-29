@@ -1,6 +1,6 @@
 {
   "description": "rabbitmq-messaging-topology-operator jsonnet library",
-  "prefix": "^com\\.rabbitmq\\..*",
+  "groups": "rabbitmq.com",
   "specs": [
     {
       "output": "1.8.0",

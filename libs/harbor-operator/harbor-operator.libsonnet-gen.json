@@ -1,6 +1,6 @@
 {
   "description": "harbor-operator jsonnet library",
-  "prefix": "^io\\.goharbor\\..*",
+  "groups": "goharbor.io",
   "specs": [
     {
       "output": "1.3.0",

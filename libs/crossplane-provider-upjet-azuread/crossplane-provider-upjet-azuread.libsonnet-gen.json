@@ -1,6 +1,6 @@
 {
   "description": "crossplane-provider-upjet-azuread jsonnet library",
-  "prefix": "^io\\.upbound\\.azuread\\..*",
+  "groups": "azuread.upbound.io",
   "specs": [
     {
       "output": "upbound-provider-azuread/cluster",

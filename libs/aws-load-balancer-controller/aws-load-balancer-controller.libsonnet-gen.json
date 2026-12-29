@@ -1,6 +1,6 @@
 {
   "description": "aws-load-balancer-controller jsonnet library",
-  "prefix": "^aws\\.k8s\\.elbv2\\..*",
+  "groups": "elbv2.k8s.aws",
   "specs": [
     {
       "output": "2.2.4",

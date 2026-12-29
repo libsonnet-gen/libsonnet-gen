@@ -15,14 +15,14 @@ import (
 
 // Helm creates one target per chart version.
 type Helm struct {
-	cfg     config.TargetGenerator
+	cfg     config.Discover
 	include *regexp.Regexp
 	limit   int
 	list    VersionLister
 }
 
 // NewHelm creates a generator listing chart versions with list.
-func NewHelm(cfg config.TargetGenerator, list VersionLister) (*Helm, error) {
+func NewHelm(cfg config.Discover, list VersionLister) (*Helm, error) {
 	include, err := regexp.Compile(cfg.IncludeVersions)
 	if err != nil {
 		return nil, xerrors.Newf("invalid includeVersions: %w", err)

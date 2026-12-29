@@ -22,4 +22,24 @@ test "${got}" = "no library updates to open"
 
 got=$("${root}/scripts/open-library-updates.sh" --dry-run --max 10 --packages "beta current" --report "${tmp}/report.json" --open /dev/null)
 test "${got}" = "beta"
+
+# Verify missing libsonnet-gen.lock does not crash git add or leave an error.
+work="${tmp}/repo"
+mkdir -p "${work}/scripts" "${work}/libs/nolock"
+cp "${root}/scripts/open-library-updates.sh" "${work}/scripts/open-library-updates.sh"
+chmod +x "${work}/scripts/open-library-updates.sh"
+printf '{"description":"x"}\n' >"${work}/libs/nolock/nolock.libsonnet-gen.json"
+printf '[{"name":"nolock","status":"outdated"}]\n' >"${tmp}/nolock-report.json"
+cat >"${tmp}/stub-bin" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+chmod +x "${tmp}/stub-bin"
+git -C "${work}" init -q -b main
+git -C "${work}" config user.name test
+git -C "${work}" config user.email test@example.com
+git -C "${work}" add .
+git -C "${work}" commit -qm init
+got=$("${work}/scripts/open-library-updates.sh" --max 1 --report "${tmp}/nolock-report.json" --open /dev/null --binary "${tmp}/stub-bin")
+test "${got}" = "no file changes: nolock"
 echo "library update selection passed"

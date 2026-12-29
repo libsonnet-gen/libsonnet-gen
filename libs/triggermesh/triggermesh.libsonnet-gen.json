@@ -1,6 +1,6 @@
 {
   "description": "triggermesh jsonnet library",
-  "prefix": "^io\\.triggermesh\\..*",
+  "groups": "triggermesh.io",
   "specs": [
     {
       "output": "1.27.0",

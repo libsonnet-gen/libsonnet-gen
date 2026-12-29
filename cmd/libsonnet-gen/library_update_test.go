@@ -164,3 +164,92 @@ func mapKeys[V any](m map[string]V) []string {
 	}
 	return keys
 }
+
+func TestUpdateConfigDiscover(t *testing.T) {
+	crd, err := os.ReadFile(testdata(t, "widgets.crd.yaml"))
+	require.NoError(t, err)
+	var mu sync.RWMutex
+	releasesJSON := `[{"tag_name": "v1.0.0", "assets": [{"name": "crds.yaml"}]}]`
+	failDownload := false
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.RLock()
+		rel := releasesJSON
+		fail := failDownload
+		mu.RUnlock()
+		switch {
+		case r.URL.Path == "/repos/o/r/releases":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(rel))
+		case strings.HasPrefix(r.URL.Path, "/o/r/releases/download/"):
+			if fail {
+				http.NotFound(w, r)
+				return
+			}
+			_, _ = w.Write(crd)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(server.Close)
+	base, err := url.Parse(server.URL)
+	require.NoError(t, err)
+	oldTransport := http.DefaultTransport
+	http.DefaultTransport = apiRedirectTransport{base: base, next: oldTransport}
+	t.Cleanup(func() { http.DefaultTransport = oldTransport })
+
+	root := t.TempDir()
+	t.Chdir(root)
+	dir := filepath.Join(root, "libs", "disc")
+	require.NoError(t, os.MkdirAll(dir, 0o755))
+	file := filepath.Join(dir, "disc.libsonnet-gen.json")
+	cfg := `{"groups": "example.com", "discover": {"type": "github", "repo": "https://github.com/o/r", "assets": ["crds.yaml"], "versionLimit": 1}}`
+	require.NoError(t, os.WriteFile(file, []byte(cfg), 0o644))
+
+	// First run creates lock and output.
+	_, stderr, err := run(t, "update", "--config", file)
+	require.NoError(t, err, stderr)
+	assert.Contains(t, stderr, "lock -> v1.0.0")
+	assert.FileExists(t, filepath.Join(dir, "1.0.0", "main.libsonnet"))
+	lk, err := lock.Read(dir)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []string{"1.0.0"}, mapKeys(lk.Libraries["disc"].Versions))
+	assert.Equal(t, cfg, readFile(t, file), "floating discover config is unchanged")
+
+	// Second run is a no-op.
+	_, stderr, err = run(t, "update", "--config", file)
+	require.NoError(t, err, stderr)
+	assert.Contains(t, stderr, "up to date")
+	beforeLock := readFile(t, filepath.Join(dir, lock.FileName))
+
+	// Failing upgrade restores the lock.
+	mu.Lock()
+	releasesJSON = `[{"tag_name": "v1.1.0", "assets": [{"name": "crds.yaml"}]}, {"tag_name": "v1.0.0", "assets": [{"name": "crds.yaml"}]}]`
+	failDownload = true
+	mu.Unlock()
+	_, _, err = run(t, "update", "--config", file)
+	require.ErrorContains(t, err, "disc")
+	assert.Equal(t, beforeLock, readFile(t, filepath.Join(dir, lock.FileName)), "failed upgrade preserves the lock")
+
+	// Successful upgrade updates the lock and prunes old version.
+	mu.Lock()
+	failDownload = false
+	mu.Unlock()
+	_, stderr, err = run(t, "update", "--config", file)
+	require.NoError(t, err, stderr)
+	assert.Contains(t, stderr, "lock -> v1.1.0")
+	assert.FileExists(t, filepath.Join(dir, "1.1.0", "main.libsonnet"))
+	assert.NoDirExists(t, filepath.Join(dir, "1.0.0"))
+	lk, err = lock.Read(dir)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []string{"1.1.0"}, mapKeys(lk.Libraries["disc"].Versions))
+
+	// generate --config replays from lock even if upstream lists a newer release.
+	mu.Lock()
+	releasesJSON = `[{"tag_name": "v1.2.0", "assets": [{"name": "crds.yaml"}]}, {"tag_name": "v1.1.0", "assets": [{"name": "crds.yaml"}]}]`
+	mu.Unlock()
+	require.NoError(t, os.RemoveAll(filepath.Join(dir, "1.1.0")))
+	_, stderr, err = run(t, "generate", "--config", file)
+	require.NoError(t, err, stderr)
+	assert.FileExists(t, filepath.Join(dir, "1.1.0", "main.libsonnet"))
+	assert.NoDirExists(t, filepath.Join(dir, "1.2.0"))
+}
