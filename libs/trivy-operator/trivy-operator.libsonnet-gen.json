@@ -1,0 +1,10 @@
+{
+  "description": "trivy-operator jsonnet library",
+  "groups": "aquasecurity.github.io",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/aquasecurity/trivy-operator",
+    "crdPath": "deploy/helm/crds",
+    "versionLimit": 4
+  }
+}

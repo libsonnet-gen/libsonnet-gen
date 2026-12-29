@@ -1,12 +1,10 @@
 {
   "description": "cloudnative-pg-barman-cloud-plugin jsonnet library",
   "groups": "barmancloud.cnpg.io",
-  "specs": [
-    {
-      "output": "v0.6.0",
-      "crds": [
-        "https://raw.githubusercontent.com/cloudnative-pg/plugin-barman-cloud/v0.6.0/config/crd/bases/barmancloud.cnpg.io_objectstores.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/cloudnative-pg/plugin-barman-cloud",
+    "crdPath": "config/crd/bases",
+    "versionLimit": 4
+  }
 }

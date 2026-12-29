@@ -1,0 +1,10 @@
+{
+  "description": "jaeger-operator jsonnet library",
+  "groups": "jaegertracing.io",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/jaegertracing/jaeger-operator",
+    "crdPath": "config/crd/bases",
+    "versionLimit": 4
+  }
+}

@@ -1,13 +1,13 @@
 {
   "description": "trust-manager jsonnet library",
-  "groups": ["trust.cert-manager.io", "trust-manager.io"],
-  "specs": [
-    {
-      "output": "0.20.2",
-      "crds": [
-        "https://raw.githubusercontent.com/cert-manager/trust-manager/refs/tags/v0.20.2/deploy/crds/trust-manager.io_clusterbundles.yaml",
-        "https://raw.githubusercontent.com/cert-manager/trust-manager/refs/tags/v0.20.2/deploy/crds/trust.cert-manager.io_bundles.yaml"
-      ]
-    }
-  ]
+  "groups": [
+    "trust.cert-manager.io",
+    "trust-manager.io"
+  ],
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/cert-manager/trust-manager",
+    "crdPath": "deploy/crds",
+    "versionLimit": 4
+  }
 }

@@ -1,12 +1,12 @@
 {
   "description": "mysql-operator jsonnet library",
   "groups": "mysql.oracle.com",
-  "specs": [
-    {
-      "output": "2.1.1",
-      "crds": [
-        "https://raw.githubusercontent.com/mysql/mysql-operator/8.2.0-2.1.1/helm/mysql-operator/crds/crd.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/mysql/mysql-operator",
+    "crdPath": "helm/mysql-operator/crds",
+    "versionLimit": 4,
+    "versionPrefix": "",
+    "includeVersions": "^\\d+\\.\\d+\\.\\d+-\\d+\\.\\d+\\.\\d+$"
+  }
 }

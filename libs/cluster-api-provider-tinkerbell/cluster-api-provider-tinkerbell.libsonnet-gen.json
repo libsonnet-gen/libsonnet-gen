@@ -1,12 +1,10 @@
 {
   "description": "cluster-api-provider-tinkerbell jsonnet library",
   "groups": "infrastructure.cluster.x-k8s.io",
-  "specs": [
-    {
-      "output": "0.6.8",
-      "crds": [
-        "https://github.com/tinkerbell/cluster-api-provider-tinkerbell/releases/download/v0.6.8/infrastructure-components.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/tinkerbell/cluster-api-provider-tinkerbell",
+    "assets": "infrastructure-components.yaml",
+    "versionLimit": 4
+  }
 }

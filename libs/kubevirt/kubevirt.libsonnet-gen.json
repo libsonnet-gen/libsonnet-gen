@@ -1,0 +1,10 @@
+{
+  "description": "kubevirt jsonnet library",
+  "groups": "kubevirt.io",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/kubevirt/kubevirt",
+    "assets": "kubevirt-operator.yaml",
+    "versionLimit": 4
+  }
+}

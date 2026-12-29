@@ -1,16 +1,10 @@
 {
   "description": "tailscale-operator jsonnet library",
   "groups": "tailscale.com",
-  "specs": [
-    {
-      "output": "1.94.0",
-      "crds": [
-        "https://raw.githubusercontent.com/tailscale/tailscale/refs/tags/v1.94.0/cmd/k8s-operator/deploy/crds//tailscale.com_connectors.yaml",
-        "https://raw.githubusercontent.com/tailscale/tailscale/refs/tags/v1.94.0/cmd/k8s-operator/deploy/crds//tailscale.com_dnsconfigs.yaml",
-        "https://raw.githubusercontent.com/tailscale/tailscale/refs/tags/v1.94.0/cmd/k8s-operator/deploy/crds//tailscale.com_proxyclasses.yaml",
-        "https://raw.githubusercontent.com/tailscale/tailscale/refs/tags/v1.94.0/cmd/k8s-operator/deploy/crds//tailscale.com_proxygroups.yaml",
-        "https://raw.githubusercontent.com/tailscale/tailscale/refs/tags/v1.94.0/cmd/k8s-operator/deploy/crds//tailscale.com_recorders.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/tailscale/tailscale",
+    "crdPath": "cmd/k8s-operator/deploy/crds",
+    "versionLimit": 4
+  }
 }

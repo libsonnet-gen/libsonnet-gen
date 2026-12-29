@@ -1,24 +1,10 @@
 {
   "description": "envoy-gateway jsonnet library",
   "groups": "gateway.envoyproxy.io",
-  "specs": [
-    {
-      "output": "v1.5.9",
-      "crds": [
-        "https://github.com/envoyproxy/gateway/releases/download/v1.5.9/install.yaml"
-      ]
-    },
-    {
-      "output": "v1.6.5",
-      "crds": [
-        "https://github.com/envoyproxy/gateway/releases/download/v1.6.5/install.yaml"
-      ]
-    },
-    {
-      "output": "v1.7.1",
-      "crds": [
-        "https://github.com/envoyproxy/gateway/releases/download/v1.7.1/install.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/envoyproxy/gateway",
+    "assets": "install.yaml",
+    "versionLimit": 4
+  }
 }

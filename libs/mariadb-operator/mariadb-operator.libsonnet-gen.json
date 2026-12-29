@@ -1,12 +1,10 @@
 {
   "description": "mariadb-operator jsonnet library",
   "groups": "k8s.mariadb.com",
-  "specs": [
-    {
-      "output": "25.10.2",
-      "crds": [
-        "https://raw.githubusercontent.com/mariadb-operator/mariadb-operator/refs/tags/v25.10.2/deploy/crds/crds.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/mariadb-operator/mariadb-operator",
+    "crdPath": "deploy/crds",
+    "versionLimit": 4
+  }
 }

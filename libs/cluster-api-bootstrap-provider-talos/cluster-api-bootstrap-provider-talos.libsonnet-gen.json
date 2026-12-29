@@ -1,12 +1,10 @@
 {
   "description": "cluster-api-bootstrap-provider-talos jsonnet library",
   "groups": "bootstrap.cluster.x-k8s.io",
-  "specs": [
-    {
-      "output": "v0.6.12",
-      "crds": [
-        "https://github.com/siderolabs/cluster-api-bootstrap-provider-talos/releases/download/v0.6.12/bootstrap-components.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/siderolabs/cluster-api-bootstrap-provider-talos",
+    "assets": "bootstrap-components.yaml",
+    "versionLimit": 4
+  }
 }

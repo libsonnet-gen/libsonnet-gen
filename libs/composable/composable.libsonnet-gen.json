@@ -2,12 +2,10 @@
   "description": "composable jsonnet library",
   "groups": "ibmcloud.ibm.com",
   "patchDir": "custom/helpers",
-  "specs": [
-    {
-      "output": "0.2.0",
-      "crds": [
-        "https://github.com/ankorstore/composable/releases/download/v0.2.0/crds.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/ankorstore/composable",
+    "assets": "crds.yaml",
+    "versionLimit": 4
+  }
 }

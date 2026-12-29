@@ -1,12 +1,10 @@
 {
   "description": "cluster-api-operator jsonnet library",
   "groups": "operator.cluster.x-k8s.io",
-  "specs": [
-    {
-      "output": "v0.27.0",
-      "crds": [
-        "https://github.com/kubernetes-sigs/cluster-api-operator/releases/download/v0.27.0/operator-components.yaml"
-      ]
-    }
-  ]
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/kubernetes-sigs/cluster-api-operator",
+    "assets": "operator-components.yaml",
+    "versionLimit": 4
+  }
 }

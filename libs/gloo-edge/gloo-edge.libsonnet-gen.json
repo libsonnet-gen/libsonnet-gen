@@ -1,0 +1,10 @@
+{
+  "description": "gloo-edge jsonnet library",
+  "groups": "solo.io",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/solo-io/gloo",
+    "crdPath": "install/helm/gloo/crds",
+    "versionLimit": 4
+  }
+}

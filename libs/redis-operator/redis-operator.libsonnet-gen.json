@@ -1,0 +1,10 @@
+{
+  "description": "redis-operator jsonnet library",
+  "groups": "databases.spotahome.com",
+  "discover": {
+    "type": "github",
+    "repo": "https://github.com/spotahome/redis-operator",
+    "crdPath": "charts/redisoperator/crds",
+    "versionLimit": 4
+  }
+}
