@@ -20,13 +20,13 @@ make release/notes PRERELEASE=alpha.1  # write .changes/<version>.md, then commi
 ```
 
 ## CLI
-- `libsonnet-gen generate --config <file> [versions...]` — any config `type` (kubernetes, jsonschema, openapi, helm)
+- `libsonnet-gen generate --config <file> [versions...]` — any config `type` (kubernetes, jsonschema, openapi, helm); for `discover` configs, replays versions and URLs from a sibling `libsonnet-gen.lock` when present
 - `libsonnet-gen generate <type> -o DIR [--name] [--description] [--patch-dir] [--extension-dir]` — one library from flags, written directly into DIR; same files as `--config` with a single target and no output. Flag names equal config keys.
-  - `kubernetes (--crds F... | --openapi F...) [--prefix re]`, `jsonschema --schema S`, `openapi --openapi S... [--include re]`
+  - `kubernetes (--crds F... | --openapi F...) [--groups domain...]`, `jsonschema --schema S`, `openapi --openapi S... [--include re]`
   - `helm --chart <name|oci://...|.tgz|dir> [--repo url|name] [--version v] [--schema-mode auto|schema|infer|merge]` (+ helm auth flags)
 - `libsonnet-gen init` writes an empty `libsonnet-gen.json` (never overwrites); `libsonnet-gen validate [--manifest F]` checks it offline and read-only.
 - `libsonnet-gen install [name...] [--manifest F] [--jobs N] [--refresh] [--check | --frozen] [--force]` generates every manifest library and keeps `libsonnet-gen.lock` in sync.
-- `libsonnet-gen add <name> <source> [--type T] [-o DIR] [generate <type> flags] [--crd-path] [--no-install] [--dry-run]`, `remove <name>... [--keep-files]`, `update [name... | --config F...]` (bump pinned versions; `--config` patches GitHub URLs and adds new minor targets, then writes a per-library lock), `outdated [name... | --config F...] [--json] [--exit-code]` (`--config`: library files or globs instead of the manifest; GitHub URLs are compared with the repository's tags, see `pkg/discovery/release.go`). Manifest edits go through `pkg/manifest` `AddEntry`/`RemoveEntry`/`SetValue` + `Save`; standalone configs use `SetJSONValue`/`PrependJSONValue` + `config.Save` (byte-offset, format-preserving, validated, atomic).
+- `libsonnet-gen add <name> <source> [--type T] [-o DIR] [generate <type> flags] [--crd-path | --assets] [--no-install] [--dry-run]`, `remove <name>... [--keep-files]`, `update [name... | --config F...]` (bump pinned versions; `--config` handles both `discover` configs via per-library lock or `discover.versions` and GitHub URLs in `specs`, then writes a per-library lock), `outdated [name... | --config F...] [--json] [--exit-code]` (`--config`: library files or globs instead of the manifest, reading any sibling `libsonnet-gen.lock`; GitHub URLs are compared with the repository's tags, see `pkg/discovery/release.go`). Manifest edits go through `pkg/manifest` `AddEntry`/`RemoveEntry`/`SetValue` + `Save`; standalone configs use `SetJSONValue`/`PrependJSONValue` + `config.Save` (byte-offset, format-preserving, validated, atomic).
 - Nothing is written to stdout.
 - `--debug`, `--log-format json`; logs go to stderr.
 - `generate --config` is required and must name `<name>.libsonnet-gen.json`; the file name is the library name. `output` and relative paths are relative to the config file's directory, not cwd.
@@ -41,10 +41,10 @@ Packages are organized by stage; dependencies only point forward.
 | CLI | `cmd/libsonnet-gen/` | flags and I/O only; one file per subcommand |
 | config | `pkg/config/` | library file types, naming, defaults, validation (`Problems` carries JSON paths) |
 | config | `pkg/manifest/` | `libsonnet-gen.json`: find, parse entries into `config.Config` (inputs from the root, `OutDir` = root/output), cross-library rules, local-reference checks; schema in `schema/libsonnet-gen.schema.json` |
-| orchestration | `pkg/pipeline/` | runs the steps of each library type (`steps` table); `Build` generates without writing |
+| orchestration | `pkg/pipeline/` | runs the steps of each library type (`steps` table); `Build` generates without writing; loads sibling lock pins for standalone `discover` configs |
 | orchestration | `pkg/install/` | `Plan` (manifest vs lock vs disk, no network) and `Run` (worker pool, pinning, prune, lock merge) |
 | config | `pkg/lock/` | `libsonnet-gen.lock`: format, deterministic atomic writes, tree digests |
-| discovery | `pkg/discovery/` | versions from GitHub tags (CRDs) or Helm chart versions |
+| discovery | `pkg/discovery/` | versions from GitHub tags (`crdPath`), GitHub release assets (`assets`), or Helm chart versions |
 | source | `pkg/source/fetch/` | HTTP/file client: timeouts, retries, size limit, GITHUB_TOKEN only to GitHub hosts, `Redact` |
 | source | `pkg/source/helm/` | picks the chart source (repo, OCI, archive, dir); subpackages `chart` (model, archives, subcharts, version selection), `repo` (index.yaml), `registry` (OCI client), `credentials` (Helm CLI logins, credential helpers, TLS), `helmtest` (test helpers) |
 | schema | `pkg/schema/` | load/compile JSON Schema (JSON/YAML, lenient regexes), `Sanitize` |
@@ -82,7 +82,7 @@ For each field, the generator creates:
 ## Gotchas
 - `make libs/*` builds `./libsonnet-gen` first; override with `BINARY=...`.
 - The Go task file is `tasks/Makefile.golang`, not `Makefile.go` — `go vet ./...` would try to parse a `.go` file.
-- `specGenerator` and manual `specs` are mutually exclusive; unknown fields are rejected. `prefix` (kubernetes) / `include` (openapi) live at the library level, a target may override. OCI charts only as `chart: oci://...`.
+- `discover` and manual `specs` are mutually exclusive; unknown fields are rejected. `groups` (kubernetes, normal API domain order, converted to reversed-domain regex internally) / `include` (openapi) live at the library level, and a target may override. For GitHub `discover`, `crdPath` and `assets` are mutually exclusive. OCI charts only as `chart: oci://...`.
 - `pkg/config/config_test.go` loads every `libs/*/*.libsonnet-gen.json` — a broken library config fails the tests.
 - The writer formats all files before writing anything and deletes generator-owned entries (`gen.libsonnet`, `main.libsonnet`, `_gen/`, `_custom/`, `extensions/`) before writing.
 - GitHub auto-discovery needs `GITHUB_TOKEN` for rate limits (60/hr unauth, 5000/hr with token).

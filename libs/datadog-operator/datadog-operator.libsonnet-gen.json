@@ -1,6 +1,6 @@
 {
   "description": "datadog-operator jsonnet library",
-  "prefix": "^com\\.datadoghq\\..*",
+  "groups": "datadoghq.com",
   "specs": [
     {
       "output": "1.21.0",

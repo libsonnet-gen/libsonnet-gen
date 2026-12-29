@@ -1,6 +1,6 @@
 {
   "description": "tinkerbell jsonnet library",
-  "prefix": "^org\\.tinkerbell\\..*",
+  "groups": "tinkerbell.org",
   "specs": [
     {
       "output": "0.23.0",

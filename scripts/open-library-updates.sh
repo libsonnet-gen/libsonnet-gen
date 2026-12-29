@@ -69,19 +69,27 @@ fi
 while IFS= read -r name; do
   [ -n "${name}" ] || continue
   config="libs/${name}/${name}.libsonnet-gen.json"
+  lock="libs/${name}/libsonnet-gen.lock"
   if ! "${binary}" update --config "${config}"; then
     echo "update failed: ${name}" >&2
-    git checkout -- "${config}" "libs/${name}/libsonnet-gen.lock" || true
+    git checkout -- "${config}" || true
+    if [ -f "${lock}" ]; then
+      git checkout -- "${lock}" || true
+    fi
     continue
   fi
-  git add -- "${config}" "libs/${name}/libsonnet-gen.lock"
+  git add -- "${config}"
+  if [ -f "${lock}" ]; then
+    git add -- "${lock}"
+  fi
   if git diff --cached --quiet; then
     echo "no file changes: ${name}"
     continue
   fi
-  git switch -c "update/${name}"
+  git switch -C "update/${name}"
   git commit -m "update(${name}): refresh upstream versions"
-  git push -u origin "HEAD:update/${name}"
+  git fetch --quiet origin "update/${name}" 2>/dev/null || true
+  git push --force-with-lease -u origin "HEAD:update/${name}"
   gh pr create --repo "${GITHUB_REPOSITORY}" --base main --head "update/${name}" \
     --title "update(${name}): refresh upstream versions" \
     --body "Updates \`${name}\` from its upstream releases. Publishing waits until this pull request is merged."

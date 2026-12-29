@@ -1,6 +1,6 @@
 {
   "description": "argo-cd jsonnet library",
-  "prefix": "^io\\.argoproj\\..*",
+  "groups": "argoproj.io",
   "specs": [
     {
       "output": "3.0.20",

@@ -1,6 +1,6 @@
 {
   "description": "crossplane-provider-grafana jsonnet library",
-  "prefix": "^io\\.crossplane\\.o\\.grafana\\..*",
+  "groups": "grafana.o.crossplane.io",
   "specs": [
     {
       "output": "crossplane-provider-grafana/observe",
@@ -273,7 +273,7 @@
     },
     {
       "output": "crossplane-provider-grafana/namespaced",
-      "prefix": "^io\\.crossplane\\.m\\.grafana\\..*",
+      "groups": "grafana.m.crossplane.io",
       "crds": [
         "https://raw.githubusercontent.com/grafana/crossplane-provider-grafana/v2.9.0/package/crds/alerting.grafana.crossplane.io_alertenrichmentv1beta1s.yaml",
         "https://raw.githubusercontent.com/grafana/crossplane-provider-grafana/v2.9.0/package/crds/alerting.grafana.crossplane.io_alertrulev0alpha1s.yaml",
@@ -543,7 +543,7 @@
     },
     {
       "output": "crossplane-provider-grafana/cluster",
-      "prefix": "^io\\.crossplane\\.grafana\\..*",
+      "groups": "grafana.crossplane.io",
       "crds": [
         "https://raw.githubusercontent.com/grafana/crossplane-provider-grafana/v2.9.0/package/crds/alerting.grafana.crossplane.io_alertenrichmentv1beta1s.yaml",
         "https://raw.githubusercontent.com/grafana/crossplane-provider-grafana/v2.9.0/package/crds/alerting.grafana.crossplane.io_alertrulev0alpha1s.yaml",

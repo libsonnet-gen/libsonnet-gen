@@ -17,7 +17,7 @@ jb install github.com/{{ org }}/{{ repo }}@main
 Import the upstream version you want to use:
 
 ```jsonnet
-local lib = import 'vendor/github.com/{{ org }}/{{ repo }}/{{ versions | first }}/main.libsonnet';
+local lib = import 'vendor/github.com/{{ org }}/{{ repo }}/{{ (versions | first) if versions else '<version>' }}/main.libsonnet';
 ```
 
 The generated object provides `withXyz()`, `withXyzMixin()`, `mapXyz()`, and nested field helpers. See the version's `main.libsonnet` for its entry points.

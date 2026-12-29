@@ -1,14 +1,13 @@
 // Package infer builds a manifest entry from a source and flags, for
 // `libsonnet-gen add`: it works out the library type (Helm chart, GitHub CRDs,
 // OpenAPI document, CRD file or JSON Schema), fetching at most one probe
-// document, and derives a Kubernetes prefix from CRD groups.
+// document, and derives Kubernetes API groups from the CRDs.
 package infer
 
 import (
 	"context"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -26,7 +25,9 @@ import (
 type Flags struct {
 	Type, Output, Description, PatchDir, ExtensionDir string
 	// kubernetes
-	Prefix, CrdPath string
+	Groups  []string
+	CrdPath string
+	Assets  []string
 	// openapi
 	Include string
 	// helm
@@ -35,27 +36,26 @@ type Flags struct {
 
 // Entry is a manifest entry, in the key order it is written.
 type Entry struct {
-	Output        string                  `json:"output"`
-	Type          string                  `json:"type"`
-	Description   string                  `json:"description,omitempty"`
-	Prefix        string                  `json:"prefix,omitempty"`
-	Include       string                  `json:"include,omitempty"`
-	PatchDir      string                  `json:"patchDir,omitempty"`
-	ExtensionDir  string                  `json:"extensionDir,omitempty"`
-	Crds          []string                `json:"crds,omitempty"`
-	Openapi       string                  `json:"openapi,omitempty"`
-	Schema        string                  `json:"schema,omitempty"`
-	Helm          *config.HelmChart       `json:"helm,omitempty"`
-	SpecGenerator *config.TargetGenerator `json:"specGenerator,omitempty"`
+	Output       string            `json:"output"`
+	Type         string            `json:"type"`
+	Description  string            `json:"description,omitempty"`
+	Groups       config.StringList `json:"groups,omitempty"`
+	Include      string            `json:"include,omitempty"`
+	PatchDir     string            `json:"patchDir,omitempty"`
+	ExtensionDir string            `json:"extensionDir,omitempty"`
+	Crds         []string          `json:"crds,omitempty"`
+	Openapi      string            `json:"openapi,omitempty"`
+	Schema       string            `json:"schema,omitempty"`
+	Helm         *config.HelmChart `json:"helm,omitempty"`
+	Discover     *config.Discover  `json:"discover,omitempty"`
 }
 
 // Options of Infer.
 type Options struct {
 	// Root is the project root; Cwd resolves relative sources and paths.
 	Root, Cwd string
-	// GitHubAPI and GitHubRaw override api.github.com and
-	// raw.githubusercontent.com (tests).
-	GitHubAPI, GitHubRaw string
+	// GitHubAPI, GitHubRaw and GitHubDownload override GitHub endpoints (tests).
+	GitHubAPI, GitHubRaw, GitHubDownload string
 }
 
 // Infer returns the entry for source.
@@ -100,26 +100,15 @@ func Infer(ctx context.Context, source string, f Flags, o Options) (*Entry, erro
 	return e, nil
 }
 
-// kubernetes fills a kubernetes entry: a GitHub spec generator or a CRD
-// file, with a prefix derived from the CRD groups unless given.
+// kubernetes fills a kubernetes entry: a GitHub discover block or a CRD
+// file, with API groups derived from the CRDs unless given.
 func kubernetes(ctx context.Context, e *Entry, source string, f Flags, o Options, probe []byte) error {
-	e.Prefix = f.Prefix
+	e.Groups = config.StringList(f.Groups)
 	if isGitHub(source) {
-		if f.CrdPath == "" {
-			return xerrors.Message("a GitHub repository needs --crd-path, the directory of its CRD manifests")
-		}
-		e.SpecGenerator = &config.TargetGenerator{Type: config.GeneratorGitHub, Repo: source, CrdPath: f.CrdPath}
-		if e.Prefix == "" {
-			p, err := githubPrefix(ctx, source, f.CrdPath, o)
-			if err != nil {
-				return err
-			}
-			e.Prefix = p
-		}
-		return nil
+		return kubernetesGitHub(ctx, e, source, f, o)
 	}
 	e.Crds = []string{location(source, o)}
-	if e.Prefix != "" {
+	if len(e.Groups) > 0 {
 		return nil
 	}
 	if probe == nil {
@@ -128,11 +117,32 @@ func kubernetes(ctx context.Context, e *Entry, source string, f Flags, o Options
 			return err
 		}
 	}
-	p, err := prefixOf(probe)
+	gs, err := groupsOf(probe)
 	if err != nil {
 		return xerrors.Newf("%s: %w", source, err)
 	}
-	e.Prefix = p
+	e.Groups = gs
+	return nil
+}
+
+func kubernetesGitHub(ctx context.Context, e *Entry, source string, f Flags, o Options) error {
+	if f.CrdPath == "" && len(f.Assets) == 0 {
+		return xerrors.Message("a GitHub repository needs --crd-path or --assets")
+	}
+	if f.CrdPath != "" && len(f.Assets) > 0 {
+		return xerrors.Message("--crd-path and --assets are mutually exclusive")
+	}
+	e.Discover = &config.Discover{
+		Type: config.GeneratorGitHub, Repo: source, CrdPath: f.CrdPath, Assets: config.StringList(f.Assets),
+	}
+	if len(e.Groups) > 0 {
+		return nil
+	}
+	gs, err := githubGroups(ctx, source, f.CrdPath, f.Assets, o)
+	if err != nil {
+		return err
+	}
+	e.Groups = gs
 	return nil
 }
 
@@ -167,24 +177,29 @@ func detect(ctx context.Context, source string, f Flags, o Options) (string, []b
 // checkFlags rejects flags that do not apply to typ.
 func checkFlags(typ, source string, f Flags) error {
 	for _, c := range []struct {
-		flag, value string
-		types       []string
+		flag  string
+		set   bool
+		types []string
 	}{
-		{"--prefix", f.Prefix, []string{config.TypeKubernetes}},
-		{"--crd-path", f.CrdPath, []string{config.TypeKubernetes}},
-		{"--include", f.Include, []string{config.TypeOpenAPI}},
-		{"--repo", f.Repo, []string{config.TypeHelm}},
-		{"--version", f.Version, []string{config.TypeHelm}},
-		{"--schema-mode", f.SchemaMode, []string{config.TypeHelm}},
-		{"--username-env", f.UsernameEnv, []string{config.TypeHelm}},
-		{"--password-env", f.PasswordEnv, []string{config.TypeHelm}},
+		{"--groups", len(f.Groups) > 0, []string{config.TypeKubernetes}},
+		{"--crd-path", f.CrdPath != "", []string{config.TypeKubernetes}},
+		{"--assets", len(f.Assets) > 0, []string{config.TypeKubernetes}},
+		{"--include", f.Include != "", []string{config.TypeOpenAPI}},
+		{"--repo", f.Repo != "", []string{config.TypeHelm}},
+		{"--version", f.Version != "", []string{config.TypeHelm}},
+		{"--schema-mode", f.SchemaMode != "", []string{config.TypeHelm}},
+		{"--username-env", f.UsernameEnv != "", []string{config.TypeHelm}},
+		{"--password-env", f.PasswordEnv != "", []string{config.TypeHelm}},
 	} {
-		if c.value != "" && !slices.Contains(c.types, typ) {
+		if c.set && !slices.Contains(c.types, typ) {
 			return xerrors.Messagef("%s does not apply to type %s (from %s)", c.flag, typ, source)
 		}
 	}
 	if f.CrdPath != "" && !isGitHub(source) {
 		return xerrors.Message("--crd-path applies only to GitHub repositories")
+	}
+	if len(f.Assets) > 0 && !isGitHub(source) {
+		return xerrors.Message("--assets applies only to GitHub repositories")
 	}
 	return nil
 }
@@ -219,45 +234,62 @@ func rel(p string, o Options) string {
 // location is a URL as given, or a local path relative to the root.
 func location(source string, o Options) string { return rel(source, o) }
 
-// prefixOf derives a definition prefix from the CRD groups in data.
-func prefixOf(data []byte) (string, error) {
+// groupsOf derives compacted API groups from the CRDs in data.
+func groupsOf(data []byte) (config.StringList, error) {
 	groups, err := crd.Groups(data)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	return Prefix(groups)
+	return CompactGroups(groups)
 }
 
-// Prefix turns API groups into a definition prefix: cert-manager.io gives
-// ^io\.cert-manager\..*, several groups an alternation.
-func Prefix(groups []string) (string, error) {
+// CompactGroups sorts and deduplicates API group domains, dropping any
+// subdomain (such as acme.cert-manager.io) covered by a parent domain
+// (cert-manager.io) already present.
+func CompactGroups(groups []string) (config.StringList, error) {
 	if len(groups) == 0 {
-		return "", xerrors.Message("no CustomResourceDefinitions found to derive a prefix from (pass --prefix)")
+		return nil, xerrors.Message("no CustomResourceDefinitions found to derive groups from (pass --groups)")
 	}
-	var parts []string
-	for _, g := range groups {
-		labels := strings.Split(g, ".")
-		slices.Reverse(labels)
-		parts = append(parts, regexp.QuoteMeta(strings.Join(labels, ".")))
+	sorted := slices.Clone(groups)
+	slices.Sort(sorted)
+	sorted = slices.Compact(sorted)
+
+	// Sort shortest label count first so parent domains are kept before children.
+	slices.SortFunc(sorted, func(a, b string) int {
+		na, nb := strings.Count(a, "."), strings.Count(b, ".")
+		if na != nb {
+			return na - nb
+		}
+		return strings.Compare(a, b)
+	})
+	var kept []string
+	for _, g := range sorted {
+		covered := false
+		for _, parent := range kept {
+			if strings.HasSuffix(g, "."+parent) {
+				covered = true
+				break
+			}
+		}
+		if !covered {
+			kept = append(kept, g)
+		}
 	}
-	slices.Sort(parts)
-	parts = slices.Compact(parts)
-	if len(parts) == 1 {
-		return "^" + parts[0] + `\..*`, nil
-	}
-	return "^(" + strings.Join(parts, "|") + `)\..*`, nil
+	slices.Sort(kept)
+	return config.StringList(kept), nil
 }
 
-// githubPrefix reads the CRDs of the newest matching tag.
-func githubPrefix(ctx context.Context, repo, crdPath string, o Options) (string, error) {
+// githubGroups reads the CRDs of the newest matching version.
+func githubGroups(ctx context.Context, repo, crdPath string, assets []string, o Options) (config.StringList, error) {
 	limit, dedupe := 1, false
-	cfg := config.TargetGenerator{
-		Type: config.GeneratorGitHub, Repo: repo, CrdPath: crdPath, VersionLimit: &limit, DedupeCrds: &dedupe,
+	cfg := config.Discover{
+		Type: config.GeneratorGitHub, Repo: repo, CrdPath: crdPath, Assets: config.StringList(assets),
+		VersionLimit: &limit, DedupeCrds: &dedupe,
 		IncludeVersions: config.DefaultIncludeVersions,
 	}
 	tg, err := discovery.NewGitHub(cfg)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	if o.GitHubAPI != "" {
 		tg.APIBaseURL = o.GitHubAPI
@@ -265,21 +297,24 @@ func githubPrefix(ctx context.Context, repo, crdPath string, o Options) (string,
 	if o.GitHubRaw != "" {
 		tg.RawBaseURL = o.GitHubRaw
 	}
+	if o.GitHubDownload != "" {
+		tg.DownloadBaseURL = o.GitHubDownload
+	}
 	targets, err := tg.Targets(ctx)
 	if err != nil {
-		return "", xerrors.Newf("cannot find CRDs to derive a prefix (pass --prefix or check --crd-path): %w", err)
+		return nil, xerrors.Newf("cannot find CRDs to derive groups (pass --groups or check --crd-path/--assets): %w", err)
 	}
 	var groups []string
 	for _, u := range targets[0].Crds {
 		data, err := fetch.Get(ctx, u)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		g, err := crd.Groups(data)
 		if err != nil {
-			return "", xerrors.Newf("%s: %w", u, err)
+			return nil, xerrors.Newf("%s: %w", u, err)
 		}
 		groups = append(groups, g...)
 	}
-	return Prefix(groups)
+	return CompactGroups(groups)
 }

@@ -1,6 +1,6 @@
 {
   "description": "vertical-pod-autoscaler jsonnet library",
-  "prefix": "^io\\.k8s\\.autoscaling\\..*",
+  "groups": "autoscaling.k8s.io",
   "patchDir": "custom/core",
   "specs": [
     {

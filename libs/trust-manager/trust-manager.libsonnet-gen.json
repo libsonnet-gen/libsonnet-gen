@@ -1,6 +1,6 @@
 {
   "description": "trust-manager jsonnet library",
-  "prefix": "^io\\.(cert-manager\\.trust|trust-manager)\\..*",
+  "groups": ["trust.cert-manager.io", "trust-manager.io"],
   "specs": [
     {
       "output": "0.20.2",

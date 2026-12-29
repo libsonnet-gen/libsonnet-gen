@@ -1,6 +1,6 @@
 {
   "description": "milvus-operator jsonnet library",
-  "prefix": "^io\\.milvus\\..*",
+  "groups": "milvus.io",
   "specs": [
     {
       "output": "0.9.11",

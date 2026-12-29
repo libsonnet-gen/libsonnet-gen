@@ -1,6 +1,6 @@
 {
   "description": "clickhouse-operator jsonnet library",
-  "prefix": "^com\\.altinity\\.clickhouse\\..*",
+  "groups": "clickhouse.altinity.com",
   "specs": [
     {
       "output": "0.21.3",

@@ -1,0 +1,3 @@
+kind: Changed
+body: Rename `specGenerator` to `discover` and replace `prefix` regular expressions with `groups` (`--groups` / `--group`) in normal Kubernetes API domain order
+time: 2026-12-29T20:44:21.961962997Z

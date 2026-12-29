@@ -1,6 +1,6 @@
 {
   "description": "etcd-operator jsonnet library",
-  "prefix": "^io\\.etcd\\.operator",
+  "groups": "operator.etcd.io",
   "specs": [
     {
       "output": "0.1.0",

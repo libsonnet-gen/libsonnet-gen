@@ -1,6 +1,6 @@
 {
   "description": "external-dns jsonnet library",
-  "prefix": "^io\\.k8s\\.externaldns\\..*",
+  "groups": "externaldns.k8s.io",
   "specs": [
     {
       "output": "0.13.6",

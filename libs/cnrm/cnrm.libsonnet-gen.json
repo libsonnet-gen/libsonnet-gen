@@ -1,6 +1,6 @@
 {
   "description": "cnrm jsonnet library",
-  "prefix": "^com\\.google\\.cloud\\.cnrm\\..*",
+  "groups": "cnrm.cloud.google.com",
   "specs": [
     {
       "output": "1.74.0",

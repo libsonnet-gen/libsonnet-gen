@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mdobak/go-xerrors"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -72,16 +73,18 @@ func fakeGitHub(t *testing.T) *httptest.Server {
 	return srv
 }
 
-func newGen(t *testing.T, srv *httptest.Server, cfg config.TargetGenerator) *GitHub {
+func newGen(t *testing.T, srv *httptest.Server, cfg config.Discover) *GitHub {
 	t.Helper()
 	cfg.Type = config.GeneratorGitHub
 	cfg.Repo = "https://github.com/o/r"
-	cfg.CrdPath = "/config/crd/"
-	c := &config.Config{LibName: "x", Prefix: "x", SpecGenerator: &cfg}
+	if len(cfg.Assets) == 0 {
+		cfg.CrdPath = "/config/crd/"
+	}
+	c := &config.Config{LibName: "x", Groups: config.StringList{"example.io"}, Discover: &cfg}
 	config.SetDefaults(c)
-	g, err := NewGitHub(*c.SpecGenerator)
+	g, err := NewGitHub(*c.Discover)
 	require.NoError(t, err)
-	g.APIBaseURL, g.RawBaseURL = srv.URL, "https://raw.example"
+	g.APIBaseURL, g.RawBaseURL, g.DownloadBaseURL = srv.URL, "https://raw.example", "https://dl.example"
 	g.Client = fetch.New()
 	g.Client.GitHubToken = "t"
 	return g
@@ -97,7 +100,7 @@ func outputs(ts []config.Target) []string {
 
 func TestGithub_DedupeAcrossPages(t *testing.T) {
 	srv := fakeGitHub(t)
-	g := newGen(t, srv, config.TargetGenerator{})
+	g := newGen(t, srv, config.Discover{})
 	targets, err := g.Targets(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"1.3.0", "1.1.0", "0.9.0"}, outputs(targets))
@@ -110,7 +113,7 @@ func TestGithub_DedupeAcrossPages(t *testing.T) {
 func TestGithub_NoDedupeWithLimit(t *testing.T) {
 	srv := fakeGitHub(t)
 	f, limit := false, 2
-	g := newGen(t, srv, config.TargetGenerator{DedupeCrds: &f, VersionLimit: &limit})
+	g := newGen(t, srv, config.Discover{DedupeCrds: &f, VersionLimit: &limit})
 	targets, err := g.Targets(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"1.3.0", "1.2.0"}, outputs(targets))
@@ -118,7 +121,7 @@ func TestGithub_NoDedupeWithLimit(t *testing.T) {
 
 func TestGithub_ExplicitVersions(t *testing.T) {
 	srv := fakeGitHub(t)
-	g := newGen(t, srv, config.TargetGenerator{Versions: []string{"1.3.0"}})
+	g := newGen(t, srv, config.Discover{Versions: []string{"1.3.0"}})
 	targets, err := g.Targets(context.Background())
 	require.NoError(t, err)
 	require.Len(t, targets, 1)
@@ -129,30 +132,105 @@ func TestGithub_ExplicitVersions(t *testing.T) {
 // and no tag listing.
 func TestGithub_Pinned(t *testing.T) {
 	srv := fakeGitHub(t)
-	g := newGen(t, srv, config.TargetGenerator{})
+	g := newGen(t, srv, config.Discover{})
 	discovered, err := g.Targets(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, config.Pin{Version: "v1.3.0", Ref: "c130"}, discovered[0].Pin)
 
 	pins := lo.Map(discovered, func(t config.Target, _ int) config.Pin { return t.Pin })
-	g = newGen(t, srv, config.TargetGenerator{Pinned: pins})
+	g = newGen(t, srv, config.Discover{Pinned: pins})
 	g.Client.HTTP = &http.Client{Transport: noTags{t}}
 	pinned, err := g.Targets(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, discovered, pinned)
+
+	// When Pin.URLs are recorded, no git/trees request is needed either.
+	pinsWithURLs := lo.Map(discovered, func(t config.Target, _ int) config.Pin {
+		p := t.Pin
+		p.URLs = t.Crds
+		return p
+	})
+	g = newGen(t, srv, config.Discover{Pinned: pinsWithURLs})
+	g.Client.HTTP = &http.Client{Transport: noRequests{t}}
+	replayed, err := g.Targets(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, discovered, replayed)
+}
+
+func fakeReleases(t *testing.T) *httptest.Server {
+	t.Helper()
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/repos/o/r/releases" {
+			http.NotFound(w, r)
+			return
+		}
+		var out []GitRelease
+		if r.URL.Query().Get("page") == "2" {
+			out = []GitRelease{
+				{TagName: "v1.0.0", Assets: []GitReleaseAsset{{Name: "crds-1.0.0.yaml"}}},
+			}
+		} else {
+			w.Header().Set("Link", fmt.Sprintf(`<%s/repos/o/r/releases?per_page=100&page=2>; rel="next"`, srv.URL))
+			out = []GitRelease{
+				{TagName: "v1.4.0", Draft: true, Assets: []GitReleaseAsset{{Name: "crds-1.4.0.yaml"}}},
+				{TagName: "v1.3.0-rc.1", Assets: []GitReleaseAsset{{Name: "crds-1.3.0-rc.1.yaml"}}},
+				{TagName: "v1.3.0", Assets: []GitReleaseAsset{{Name: "crds-1.3.0.yaml", BrowserDownloadURL: "https://dl.example/o/r/v1.3.0/crds-1.3.0.yaml"}}},
+				{TagName: "v1.2.0", Assets: []GitReleaseAsset{{Name: "other.yaml"}}},
+			}
+		}
+		_ = json.NewEncoder(w).Encode(out)
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func TestGithub_ReleaseAssets(t *testing.T) {
+	srv := fakeReleases(t)
+	limit := 2
+	g := newGen(t, srv, config.Discover{Assets: config.StringList{"crds-{version}.yaml"}, VersionLimit: &limit})
+	targets, err := g.Targets(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"1.3.0", "1.0.0"}, outputs(targets))
+	assert.Equal(t, []string{"https://dl.example/o/r/v1.3.0/crds-1.3.0.yaml"}, targets[0].Crds)
+	assert.Equal(t, []string{"https://dl.example/o/r/releases/download/v1.0.0/crds-1.0.0.yaml"}, targets[1].Crds)
+
+	names, err := g.ListReleases(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"v1.3.0", "v1.0.0"}, names)
+
+	// {tag} expansion and explicit versions without API requests.
+	g = newGen(t, srv, config.Discover{Assets: config.StringList{"install-{tag}.yaml"}, Versions: []string{"2.0.0"}})
+	g.Client.HTTP = &http.Client{Transport: noRequests{t}}
+	explicit, err := g.Targets(context.Background())
+	require.NoError(t, err)
+	require.Len(t, explicit, 1)
+	assert.Equal(t, []string{"https://dl.example/o/r/releases/download/v2.0.0/install-v2.0.0.yaml"}, explicit[0].Crds)
+
+	// Pinned release assets make no API requests and replay recorded URLs.
+	pins := lo.Map(targets, func(t config.Target, _ int) config.Pin {
+		p := t.Pin
+		p.URLs = t.Crds
+		return p
+	})
+	g = newGen(t, srv, config.Discover{Assets: config.StringList{"crds-{version}.yaml"}, Pinned: pins})
+	g.Client.HTTP = &http.Client{Transport: noRequests{t}}
+	pinned, err := g.Targets(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, targets, pinned)
 }
 
 // TestGithub_ListTags lists without tree or raw-file requests.
 func TestGithub_ListTags(t *testing.T) {
 	srv := fakeGitHub(t)
-	g := newGen(t, srv, config.TargetGenerator{})
+	g := newGen(t, srv, config.Discover{})
 	g.Client.HTTP = &http.Client{Transport: onlyTags{t}}
 	names, err := g.ListTags(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"v1.3.0", "v1.2.0", "v1.1.0", "v1.0.0", "v0.9.0"}, names, "pre-releases are filtered, no dedupe")
 
 	limit := 2
-	g = newGen(t, srv, config.TargetGenerator{VersionLimit: &limit})
+	g = newGen(t, srv, config.Discover{VersionLimit: &limit})
 	names, err = g.ListTags(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"v1.3.0", "v1.2.0"}, names)
@@ -178,8 +256,16 @@ func (n noTags) RoundTrip(r *http.Request) (*http.Response, error) {
 	return http.DefaultTransport.RoundTrip(r)
 }
 
+// noRequests fails the test on any HTTP request.
+type noRequests struct{ t *testing.T }
+
+func (n noRequests) RoundTrip(r *http.Request) (*http.Response, error) {
+	n.t.Errorf("unexpected HTTP request: %s", r.URL)
+	return nil, xerrors.Newf("unexpected request: %s", r.URL)
+}
+
 func TestHelm_PinnedAndPins(t *testing.T) {
-	g, err := NewHelm(config.TargetGenerator{
+	g, err := NewHelm(config.Discover{
 		Type: "helm", Chart: "c", IncludeVersions: config.DefaultIncludeVersions,
 		Pinned: []config.Pin{{Version: "v1.0.0"}},
 	}, nil)
@@ -194,13 +280,13 @@ func TestHelm_PinnedAndPins(t *testing.T) {
 
 func TestGithub_NoMatchingVersions(t *testing.T) {
 	srv := fakeGitHub(t)
-	g := newGen(t, srv, config.TargetGenerator{IncludeVersions: `^release-`})
+	g := newGen(t, srv, config.Discover{IncludeVersions: `^release-`})
 	_, err := g.Targets(context.Background())
 	require.ErrorContains(t, err, "no versions")
 }
 
 func TestHelmGenerator(t *testing.T) {
-	cfg := config.TargetGenerator{Type: config.GeneratorHelm, Repo: "https://c", Chart: "app", IncludeVersions: config.DefaultIncludeVersions}
+	cfg := config.Discover{Type: config.GeneratorHelm, Repo: "https://c", Chart: "app", IncludeVersions: config.DefaultIncludeVersions}
 	limit := 2
 	cfg.VersionLimit = &limit
 	g, err := NewHelm(cfg, func(context.Context, string, string) ([]string, error) {

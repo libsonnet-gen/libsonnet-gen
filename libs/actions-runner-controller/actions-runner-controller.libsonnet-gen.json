@@ -1,6 +1,6 @@
 {
   "description": "actions-runner-controller jsonnet library",
-  "prefix": "^dev\\.summerwind\\.actions\\..*",
+  "groups": "actions.summerwind.dev",
   "specs": [
     {
       "output": "0.26.0",
@@ -24,7 +24,7 @@
     },
     {
       "output": "0.4",
-      "prefix": "^com\\.github\\.actions\\..*",
+      "groups": "actions.github.com",
       "crds": [
         "https://raw.githubusercontent.com/actions/actions-runner-controller/gha-runner-scale-set-0.4.0/charts/gha-runner-scale-set-controller/crds/actions.github.com_autoscalinglisteners.yaml",
         "https://raw.githubusercontent.com/actions/actions-runner-controller/gha-runner-scale-set-0.4.0/charts/gha-runner-scale-set-controller/crds/actions.github.com_autoscalingrunnersets.yaml",
@@ -34,7 +34,7 @@
     },
     {
       "output": "0.5",
-      "prefix": "^com\\.github\\.actions\\..*",
+      "groups": "actions.github.com",
       "crds": [
         "https://raw.githubusercontent.com/actions/actions-runner-controller/gha-runner-scale-set-0.5.0/charts/gha-runner-scale-set-controller/crds/actions.github.com_autoscalinglisteners.yaml",
         "https://raw.githubusercontent.com/actions/actions-runner-controller/gha-runner-scale-set-0.5.0/charts/gha-runner-scale-set-controller/crds/actions.github.com_autoscalingrunnersets.yaml",

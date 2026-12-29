@@ -1,6 +1,6 @@
 {
   "description": "edp-keycloak-operator jsonnet library",
-  "prefix": "^com\\.epam\\.edp\\..*",
+  "groups": "edp.epam.com",
   "specs": [
     {
       "output": "1.15.0",

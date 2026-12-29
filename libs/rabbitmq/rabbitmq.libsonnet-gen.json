@@ -1,6 +1,6 @@
 {
   "description": "rabbitmq jsonnet library",
-  "prefix": "^com\\.rabbitmq\\..*",
+  "groups": "rabbitmq.com",
   "specs": [
     {
       "output": "1.7.0",

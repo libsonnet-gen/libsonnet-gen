@@ -1,6 +1,6 @@
 {
   "description": "cilium jsonnet library",
-  "prefix": "^io\\.cilium\\..*",
+  "groups": "cilium.io",
   "specs": [
     {
       "output": "1.16.18",

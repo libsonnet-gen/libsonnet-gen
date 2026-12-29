@@ -1,6 +1,6 @@
 {
   "description": "hcp-terraform-operator jsonnet library",
-  "prefix": "^io\\.terraform\\..*",
+  "groups": "terraform.io",
   "specs": [
     {
       "output": "2.7.1",

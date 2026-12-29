@@ -1,6 +1,6 @@
 {
   "description": "cluster-api-bootstrap-provider-talos jsonnet library",
-  "prefix": "^io\\.x-k8s\\.cluster\\.bootstrap\\..*",
+  "groups": "bootstrap.cluster.x-k8s.io",
   "specs": [
     {
       "output": "v0.6.12",

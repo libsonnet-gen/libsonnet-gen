@@ -173,9 +173,9 @@ func InputsDigest(root string, lib *manifest.Library) (string, error) {
 }
 
 // floating reports whether a library has versions resolved at install time:
-// a spec generator, or a chart without a version.
+// a discover block, or a chart without a version.
 func floating(c *config.Config) bool {
-	if c.SpecGenerator != nil {
+	if c.Discover != nil {
 		return true
 	}
 	for _, t := range c.Specs {
@@ -217,7 +217,7 @@ func localInputs(c *config.Config) []string {
 			addAuth(h.Auth)
 		}
 	}
-	if g := c.SpecGenerator; g != nil {
+	if g := c.Discover; g != nil {
 		addAuth(g.Auth)
 	}
 	slices.Sort(ps)

@@ -1,6 +1,6 @@
 {
   "description": "google-cloud-sql-proxy-operator jsonnet library",
-  "prefix": "^com\\.google\\.cloud\\.cloudsql\\..*",
+  "groups": "cloudsql.cloud.google.com",
   "specs": [
     {
       "output": "0.5.0",

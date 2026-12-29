@@ -34,7 +34,7 @@ var libraryTypes = []libraryType{
 			return []cli.Flag{
 				&cli.StringSliceFlag{Name: "crds", Usage: "CRD file path or URL (repeatable)"},
 				&cli.StringSliceFlag{Name: "openapi", Usage: "Kubernetes OpenAPI document path or URL (repeatable)"},
-				prefixFlag(),
+				groupsFlag(),
 			}
 		},
 		build: func(c *cli.Command, cwd string) (config.Config, config.Target, error) {
@@ -42,7 +42,7 @@ var libraryTypes = []libraryType{
 			if (len(crds) == 0) == (len(docs) == 0) {
 				return config.Config{}, config.Target{}, xerrors.Message("exactly one of --crds and --openapi is required")
 			}
-			return config.Config{Prefix: c.String("prefix")},
+			return config.Config{Groups: config.StringList(c.StringSlice("groups"))},
 				config.Target{Crds: resolveAll(cwd, crds), Openapi: resolveAll(cwd, docs)}, nil
 		},
 	},
@@ -120,8 +120,8 @@ func libraryFlags() []cli.Flag {
 
 // Flags shared by generate <type> and add; their names equal the keys they
 // set.
-func prefixFlag() cli.Flag {
-	return &cli.StringFlag{Name: "prefix", Usage: "kubernetes: regular expression selecting definition names"}
+func groupsFlag() cli.Flag {
+	return &cli.StringSliceFlag{Name: "groups", Aliases: []string{"group"}, Usage: "kubernetes: API group domain selecting definitions (repeatable, such as cert-manager.io)"}
 }
 
 func includeFlag() cli.Flag {

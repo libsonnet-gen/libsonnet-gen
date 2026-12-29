@@ -1,6 +1,6 @@
 {
   "description": "kargo jsonnet library",
-  "prefix": "^io\\.akuity\\.kargo\\..*",
+  "groups": "kargo.akuity.io",
   "specs": [
     {
       "output": "1.8.4",

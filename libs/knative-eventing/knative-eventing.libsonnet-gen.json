@@ -1,6 +1,6 @@
 {
   "description": "knative-eventing jsonnet library",
-  "prefix": "^dev\\.knative\\..*",
+  "groups": "knative.dev",
   "specs": [
     {
       "output": "1.17.0",

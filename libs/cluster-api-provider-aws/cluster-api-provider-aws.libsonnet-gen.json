@@ -1,6 +1,6 @@
 {
   "description": "cluster-api-provider-aws jsonnet library",
-  "prefix": "^io\\.x-k8s\\.cluster\\..*",
+  "groups": "cluster.x-k8s.io",
   "specs": [
     {
       "output": "1.2.0",

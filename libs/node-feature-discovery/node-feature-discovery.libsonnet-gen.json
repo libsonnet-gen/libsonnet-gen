@@ -1,6 +1,6 @@
 {
   "description": "node-feature-discovery jsonnet library",
-  "prefix": "^io\\.k8s-sigs\\.nfd\\..*",
+  "groups": "nfd.k8s-sigs.io",
   "specs": [
     {
       "output": "0.15.7",

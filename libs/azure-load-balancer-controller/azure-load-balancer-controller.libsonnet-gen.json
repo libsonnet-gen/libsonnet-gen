@@ -1,6 +1,6 @@
 {
   "description": "azure-load-balancer-controller jsonnet library",
-  "prefix": "^io\\.azure\\.networking\\.alb\\..*",
+  "groups": "alb.networking.azure.io",
   "specs": [
     {
       "output": "1.9",

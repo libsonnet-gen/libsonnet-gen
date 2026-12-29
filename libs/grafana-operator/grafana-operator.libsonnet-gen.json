@@ -1,6 +1,6 @@
 {
   "description": "grafana-operator jsonnet library",
-  "prefix": "^org\\.integreatly\\..*",
+  "groups": "integreatly.org",
   "specs": [
     {
       "output": "4.10.1",

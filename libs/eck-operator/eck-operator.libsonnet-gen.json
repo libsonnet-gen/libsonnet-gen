@@ -1,6 +1,6 @@
 {
   "description": "eck-operator jsonnet library",
-  "prefix": "^co\\.elastic\\.k8s\\..*",
+  "groups": "k8s.elastic.co",
   "specs": [
     {
       "output": "2.9.0",

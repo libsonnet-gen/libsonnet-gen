@@ -1,6 +1,6 @@
 {
   "description": "karpenter jsonnet library",
-  "prefix": "^(aws\\.k8s\\.karpenter)\\..*",
+  "groups": "karpenter.k8s.aws",
   "specs": [
     {
       "output": "0.27.0/aws",
@@ -54,14 +54,14 @@
     },
     {
       "output": "0.27.0/sh",
-      "prefix": "^(sh\\.karpenter)\\..*",
+      "groups": "karpenter.sh",
       "crds": [
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.27.0/pkg/apis/crds/karpenter.sh_provisioners.yaml"
       ]
     },
     {
       "output": "0.31.3/sh",
-      "prefix": "^(sh\\.karpenter)\\..*",
+      "groups": "karpenter.sh",
       "crds": [
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.31.3/pkg/apis/crds/karpenter.sh_provisioners.yaml",
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.31.3/pkg/apis/crds/karpenter.sh_nodepools.yaml",
@@ -70,7 +70,7 @@
     },
     {
       "output": "0.32.0/sh",
-      "prefix": "^(sh\\.karpenter)\\..*",
+      "groups": "karpenter.sh",
       "crds": [
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.32.0/pkg/apis/crds/karpenter.sh_provisioners.yaml",
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.32.0/pkg/apis/crds/karpenter.sh_nodepools.yaml",
@@ -79,7 +79,7 @@
     },
     {
       "output": "0.33.0/sh",
-      "prefix": "^(sh\\.karpenter)\\..*",
+      "groups": "karpenter.sh",
       "crds": [
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.33.0/pkg/apis/crds/karpenter.sh_nodepools.yaml",
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.33.0/pkg/apis/crds/karpenter.sh_nodeclaims.yaml"
@@ -87,7 +87,7 @@
     },
     {
       "output": "0.34.0/sh",
-      "prefix": "^(sh\\.karpenter)\\..*",
+      "groups": "karpenter.sh",
       "crds": [
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.34.0/pkg/apis/crds/karpenter.sh_nodepools.yaml",
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.34.0/pkg/apis/crds/karpenter.sh_nodeclaims.yaml"
@@ -95,7 +95,7 @@
     },
     {
       "output": "0.35.0/sh",
-      "prefix": "^(sh\\.karpenter)\\..*",
+      "groups": "karpenter.sh",
       "crds": [
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.35.0/pkg/apis/crds/karpenter.sh_nodepools.yaml",
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.35.0/pkg/apis/crds/karpenter.sh_nodeclaims.yaml"
@@ -103,7 +103,7 @@
     },
     {
       "output": "0.37.0/sh",
-      "prefix": "^(sh\\.karpenter)\\..*",
+      "groups": "karpenter.sh",
       "crds": [
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.37.0/pkg/apis/crds/karpenter.sh_nodepools.yaml",
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v0.37.0/pkg/apis/crds/karpenter.sh_nodeclaims.yaml"
@@ -111,7 +111,7 @@
     },
     {
       "output": "1.0.0/sh",
-      "prefix": "^(sh\\.karpenter)\\..*",
+      "groups": "karpenter.sh",
       "crds": [
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v1.0.0/pkg/apis/crds/karpenter.sh_nodepools.yaml",
         "https://raw.githubusercontent.com/aws/karpenter-provider-aws/v1.0.0/pkg/apis/crds/karpenter.sh_nodeclaims.yaml"

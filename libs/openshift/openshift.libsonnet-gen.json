@@ -1,6 +1,6 @@
 {
   "description": "openshift jsonnet library",
-  "prefix": "^com\\.github\\.openshift\\.api\\..*",
+  "groups": "api.openshift.github.com",
   "specs": [
     {
       "output": "3.11.0",

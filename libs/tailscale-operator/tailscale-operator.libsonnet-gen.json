@@ -1,6 +1,6 @@
 {
   "description": "tailscale-operator jsonnet library",
-  "prefix": "^com\\.tailscale\\..*",
+  "groups": "tailscale.com",
   "specs": [
     {
       "output": "1.94.0",

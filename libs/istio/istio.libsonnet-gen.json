@@ -1,6 +1,6 @@
 {
   "description": "istio jsonnet library",
-  "prefix": "^io\\.istio\\..*",
+  "groups": "istio.io",
   "patchDir": "custom",
   "specs": [
     {

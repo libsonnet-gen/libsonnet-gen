@@ -250,21 +250,10 @@ func copyConfig(c *config.Config) (*config.Config, error) {
 }
 
 // pin makes cfg generate the versions the lock records: discovered versions
-// at their refs, and charts without a version at the version resolved.
+// at their refs and recorded URLs, and charts without a version at the version
+// resolved.
 func pin(cfg *config.Config, locked *lock.Library) {
-	if g := cfg.SpecGenerator; g != nil {
-		for _, out := range slices.Sorted(maps.Keys(locked.Versions)) {
-			v := locked.Versions[out]
-			g.Pinned = append(g.Pinned, config.Pin{Version: v.Source, Ref: v.Ref})
-		}
-		return
-	}
-	for i := range cfg.Specs {
-		t := &cfg.Specs[i]
-		if v := locked.Versions[t.Output]; v != nil && t.Helm != nil && t.Helm.Version == "" {
-			t.Helm.Version = v.Source
-		}
-	}
+	pipeline.PinFromLock(cfg, locked)
 }
 
 // adoptable refuses to write generator-owned files into directories the lock

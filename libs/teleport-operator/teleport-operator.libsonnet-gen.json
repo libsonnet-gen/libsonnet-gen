@@ -1,6 +1,6 @@
 {
   "description": "teleport-operator jsonnet library",
-  "prefix": "^dev\\.teleport\\.resources\\..*",
+  "groups": "resources.teleport.dev",
   "specs": [
     {
       "output": "12.2.2",

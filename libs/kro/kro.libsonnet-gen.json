@@ -1,6 +1,6 @@
 {
   "description": "kro jsonnet library",
-  "prefix": "^run\\.kro\\..*",
+  "groups": "kro.run",
   "specs": [
     {
       "output": "0.8.4",

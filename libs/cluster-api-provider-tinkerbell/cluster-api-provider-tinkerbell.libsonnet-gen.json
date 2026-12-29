@@ -1,6 +1,6 @@
 {
   "description": "cluster-api-provider-tinkerbell jsonnet library",
-  "prefix": "^io\\.x-k8s\\.cluster\\.infrastructure\\..*",
+  "groups": "infrastructure.cluster.x-k8s.io",
   "specs": [
     {
       "output": "0.6.8",

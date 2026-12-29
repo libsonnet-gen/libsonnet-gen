@@ -1,6 +1,6 @@
 {
   "description": "emissary jsonnet library",
-  "prefix": "^io\\.getambassador\\..*",
+  "groups": "getambassador.io",
   "specs": [
     {
       "output": "3.7",

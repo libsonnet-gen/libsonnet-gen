@@ -1,6 +1,6 @@
 {
   "description": "pyrra jsonnet library",
-  "prefix": "^dev\\.pyrra\\..*",
+  "groups": "pyrra.dev",
   "specs": [
     {
       "output": "0.7.7",

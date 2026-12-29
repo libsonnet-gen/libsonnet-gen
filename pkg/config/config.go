@@ -24,7 +24,7 @@ const (
 	TypeHelm       = "helm"
 )
 
-// Spec generator types
+// Discovery source types
 const (
 	GeneratorGitHub = "github"
 	GeneratorHelm   = "helm"
@@ -45,12 +45,15 @@ const FileSuffix = ".libsonnet-gen.json"
 // nameRe matches valid library names.
 var nameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
+// groupRe matches Kubernetes API group domain names in normal order.
+var groupRe = regexp.MustCompile(`^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$`)
+
 // DefaultIncludeVersions matches plain semantic version tags (optionally
 // prefixed with "v").
 const DefaultIncludeVersions = `^v?\d+\.\d+\.\d+$`
 
-// DefaultVersionLimit is the number of versions discovered by spec generators
-// when neither versionLimit nor versions are set.
+// DefaultVersionLimit is the number of versions discovered when neither
+// versionLimit nor versions are set.
 const DefaultVersionLimit = 10
 
 // StringList is a list of strings that may also be written as a single
@@ -74,6 +77,14 @@ func (s *StringList) UnmarshalJSON(data []byte) error {
 	}
 	*s = many
 	return nil
+}
+
+// MarshalJSON encodes a single-element list as a string and others as an array.
+func (s StringList) MarshalJSON() ([]byte, error) {
+	if len(s) == 1 {
+		return json.Marshal(s[0])
+	}
+	return json.Marshal([]string(s))
 }
 
 // HelmChart identifies a Helm chart.
@@ -123,8 +134,8 @@ type Target struct {
 	Crds []string `json:"crds,omitempty"`
 	// kubernetes / openapi: one or more OpenAPI v2/v3 documents (JSON or YAML)
 	Openapi StringList `json:"openapi,omitempty"`
-	// kubernetes: regex selecting definitions; overrides the library prefix.
-	Prefix string `json:"prefix,omitempty"`
+	// kubernetes: API group domains selecting definitions; overrides the library groups.
+	Groups StringList `json:"groups,omitempty"`
 	// openapi: regex selecting schema names; overrides the library include.
 	Include string `json:"include,omitempty"`
 
@@ -134,20 +145,23 @@ type Target struct {
 	// helm: chart to generate values helpers for
 	Helm *HelmChart `json:"helm,omitempty"`
 
-	// Pin is the upstream version a spec generator discovered this target
-	// at; empty for listed specs.
+	// Pin is the upstream version discovery found this target at; empty for
+	// listed specs.
 	Pin Pin `json:"-"`
 }
 
 // Pin identifies a discovered version: Version is the tag or chart version,
-// Ref the git ref its files were read at (GitHub; empty for Helm).
+// Ref the git ref its files were read at (GitHub; empty for Helm), and URLs
+// the recorded source URLs when replaying from a lock file.
 type Pin struct {
-	Version string `json:"version,omitempty"`
-	Ref     string `json:"ref,omitempty"`
+	Version string   `json:"version,omitempty"`
+	Ref     string   `json:"ref,omitempty"`
+	URLs    []string `json:"-"`
 }
 
-// TargetGenerator discovers targets automatically.
-type TargetGenerator struct {
+// Discover finds targets automatically from a GitHub repository or Helm
+// chart source.
+type Discover struct {
 	// Type is "github" (CRDs from a GitHub repository) or "helm" (chart
 	// versions from a Helm repository or OCI registry).
 	Type string `json:"type"`
@@ -156,9 +170,10 @@ type TargetGenerator struct {
 	// repository added with `helm repo add` (unset for oci:// charts)
 	Repo string `json:"repo,omitempty"`
 
-	// github
-	CrdPath    string `json:"crdPath,omitempty"`
-	DedupeCrds *bool  `json:"dedupeCrds,omitempty"`
+	// github: either crdPath (git tree directory) or assets (release assets)
+	CrdPath    string     `json:"crdPath,omitempty"`
+	Assets     StringList `json:"assets,omitempty"`
+	DedupeCrds *bool      `json:"dedupeCrds,omitempty"`
 
 	// helm
 	Chart      string    `json:"chart,omitempty"`
@@ -181,8 +196,8 @@ type Config struct {
 	Type        string `json:"type,omitempty"`
 	Description string `json:"description,omitempty"`
 
-	// Prefix selects definitions (kubernetes) for every target.
-	Prefix string `json:"prefix,omitempty"`
+	// Groups selects API group domains (kubernetes) for every target.
+	Groups StringList `json:"groups,omitempty"`
 	// Include selects schema names (openapi) for every target.
 	Include string `json:"include,omitempty"`
 	// PatchDir holds .libsonnet patches merged into every target's
@@ -190,8 +205,8 @@ type Config struct {
 	PatchDir     string `json:"patchDir,omitempty"`
 	ExtensionDir string `json:"extensionDir,omitempty"`
 
-	Specs         []Target         `json:"specs,omitempty"`
-	SpecGenerator *TargetGenerator `json:"specGenerator,omitempty"`
+	Specs    []Target  `json:"specs,omitempty"`
+	Discover *Discover `json:"discover,omitempty"`
 
 	// LibName is the library name, taken from the file name.
 	LibName string `json:"-"`
@@ -204,12 +219,12 @@ type Config struct {
 	OutDir string `json:"-"`
 }
 
-// TargetPrefix returns the definition prefix of t: its own, or the library's.
-func (c *Config) TargetPrefix(t *Target) string {
-	if t.Prefix != "" {
-		return t.Prefix
+// TargetGroups returns the API group filter of t: its own, or the library's.
+func (c *Config) TargetGroups(t *Target) StringList {
+	if len(t.Groups) > 0 {
+		return t.Groups
 	}
-	return c.Prefix
+	return c.Groups
 }
 
 // TargetInclude returns the schema filter of t: its own, or the library's.
@@ -248,6 +263,14 @@ func NameFromFile(file string) (string, error) {
 func ValidateName(name string) error {
 	if !nameRe.MatchString(name) {
 		return xerrors.Messagef("library name %q must start with a letter or digit and contain only letters, digits, '.', '_' and '-'", name)
+	}
+	return nil
+}
+
+// ValidateGroup checks a Kubernetes API group domain name in normal order.
+func ValidateGroup(g string) error {
+	if !groupRe.MatchString(g) {
+		return xerrors.Messagef("group %q must be a domain name such as \"cert-manager.io\", not a regular expression", g)
 	}
 	return nil
 }
@@ -316,8 +339,8 @@ func SetDefaults(c *Config) {
 	if c.Type == "" {
 		c.Type = TypeKubernetes
 	}
-	if c.SpecGenerator != nil {
-		setGeneratorDefaults(c.SpecGenerator)
+	if c.Discover != nil {
+		setDiscoverDefaults(c.Discover)
 	}
 	for i := range c.Specs {
 		if h := c.Specs[i].Helm; h != nil && h.SchemaMode == "" {
@@ -326,7 +349,7 @@ func SetDefaults(c *Config) {
 	}
 }
 
-func setGeneratorDefaults(g *TargetGenerator) {
+func setDiscoverDefaults(g *Discover) {
 	if g.IncludeVersions == "" {
 		g.IncludeVersions = DefaultIncludeVersions
 	}
@@ -375,12 +398,12 @@ func Problems(c *Config) []Problem {
 	default:
 		add("type", "type %q is invalid, must be one of kubernetes, jsonschema, openapi, helm", c.Type)
 	}
-	validateFilters("", "", c.Type, c.Prefix, c.Include, add)
+	validateFilters("", "", c.Type, c.Groups, c.Include, add)
 
-	if c.SpecGenerator != nil {
-		validateGenerator(c, add)
+	if c.Discover != nil {
+		validateDiscover(c, add)
 	} else if len(c.Specs) == 0 {
-		add("", "either specs or specGenerator must be set")
+		add("", "either specs or discover must be set")
 	}
 
 	outputs := map[string]int{}
@@ -408,14 +431,18 @@ func join(base, field string) string {
 	return base + "." + field
 }
 
-// validateFilters checks prefix (kubernetes only) and include (openapi only).
+// validateFilters checks groups (kubernetes only) and include (openapi only).
 // base is the JSON path of the object, msg the prefix of its messages.
-func validateFilters(base, msg, typ, prefix, include string, add addFunc) {
-	if prefix != "" {
+func validateFilters(base, msg, typ string, groups StringList, include string, add addFunc) {
+	if len(groups) > 0 {
 		if typ != TypeKubernetes {
-			add(join(base, "prefix"), "%sprefix is only supported for kubernetes libraries (use include for openapi)", msg)
-		} else if _, err := regexp.Compile(prefix); err != nil {
-			add(join(base, "prefix"), "%sprefix is not a valid regular expression: %v", msg, err)
+			add(join(base, "groups"), "%sgroups is only supported for kubernetes libraries (use include for openapi)", msg)
+		} else {
+			for _, g := range groups {
+				if err := ValidateGroup(g); err != nil {
+					add(join(base, "groups"), "%s%v", msg, err)
+				}
+			}
 		}
 	}
 	if include != "" {
@@ -432,7 +459,7 @@ func validateTarget(typ string, i int, t Target, add addFunc) {
 	if t.Output != "" && (filepath.IsAbs(t.Output) || strings.Contains(filepath.ToSlash(filepath.Clean(t.Output)), "..")) {
 		add(p+".output", "%s: output %q must be a relative path inside the config file's directory", p, t.Output)
 	}
-	validateFilters(p, p+": ", typ, t.Prefix, t.Include, add)
+	validateFilters(p, p+": ", typ, t.Groups, t.Include, add)
 
 	set := map[string]bool{
 		"crds":    len(t.Crds) > 0,
@@ -489,11 +516,11 @@ func validateHelm(p, chart, repo, schemaMode string, auth *HelmAuth, add addFunc
 	}
 }
 
-func validateGenerator(c *Config, add addFunc) {
-	g := c.SpecGenerator
-	p := "specGenerator"
+func validateDiscover(c *Config, add addFunc) {
+	g := c.Discover
+	p := "discover"
 	if len(c.Specs) > 0 {
-		add("specs", "specs and specGenerator are mutually exclusive")
+		add("specs", "specs and discover are mutually exclusive")
 	}
 	if g.VersionLimit != nil && len(g.Versions) > 0 {
 		add(p+".versionLimit", "%s: versionLimit and versions are mutually exclusive", p)
@@ -507,34 +534,76 @@ func validateGenerator(c *Config, add addFunc) {
 
 	switch g.Type {
 	case GeneratorGitHub:
-		if c.Type != TypeKubernetes {
-			add(p+".type", "%s: type github is only supported for kubernetes libraries", p)
-		}
-		if g.Repo == "" {
-			add(p+".repo", "%s: repo is required", p)
-		} else if _, _, err := ParseGitHubRepo(g.Repo); err != nil {
-			add(p+".repo", "%s: %v", p, err)
-		}
-		if strings.Trim(g.CrdPath, "/") == "" {
-			add(p+".crdPath", "%s: crdPath is required", p)
-		}
-		if c.Prefix == "" {
-			add("prefix", "prefix is required with a github spec generator")
-		}
+		validateGitHubDiscover(c, g, p, add)
 	case GeneratorHelm:
-		if c.Type != TypeHelm {
-			add(p+".type", "%s: type helm requires the library type to be helm", p)
-		}
-		if g.Chart == "" {
-			add(p+".chart", "%s: chart is required", p)
-		}
-		if g.Repo == "" && !strings.HasPrefix(g.Chart, "oci://") {
-			add(p+".repo", "%s: repo is required unless chart is an oci:// reference", p)
-		}
-		validateHelm(p, g.Chart, g.Repo, g.SchemaMode, g.Auth, add)
+		validateHelmDiscover(c, g, p, add)
 	default:
 		add(p+".type", "%s: type %q is invalid, must be github or helm", p, g.Type)
 	}
+}
+
+func validateGitHubDiscover(c *Config, g *Discover, p string, add addFunc) {
+	if c.Type != TypeKubernetes {
+		add(p+".type", "%s: type github is only supported for kubernetes libraries", p)
+	}
+	if g.Repo == "" {
+		add(p+".repo", "%s: repo is required", p)
+	} else if _, _, err := ParseGitHubRepo(g.Repo); err != nil {
+		add(p+".repo", "%s: %v", p, err)
+	}
+	hasPath := strings.Trim(g.CrdPath, "/") != ""
+	if g.CrdPath != "" && !hasPath {
+		add(p+".crdPath", "%s: crdPath %q must name a directory", p, g.CrdPath)
+	}
+	hasAssets := len(g.Assets) > 0
+	if !hasPath && !hasAssets && g.CrdPath == "" {
+		add(p, "%s: either crdPath or assets is required", p)
+	}
+	if hasPath && hasAssets {
+		add(p, "%s: crdPath and assets are mutually exclusive", p)
+	}
+	for _, a := range g.Assets {
+		if a == "" || strings.Contains(a, "/") {
+			add(p+".assets", "%s.assets: asset %q must be a file name, not a path", p, a)
+		}
+	}
+	if g.Chart != "" {
+		add(p+".chart", "%s: chart is only supported for type helm", p)
+	}
+	if g.SchemaMode != "" {
+		add(p+".schemaMode", "%s: schemaMode is only supported for type helm", p)
+	}
+	if g.Auth != nil {
+		add(p+".auth", "%s: auth is only supported for type helm", p)
+	}
+	if len(c.Groups) == 0 {
+		add("groups", "groups is required with github discovery")
+	}
+}
+
+func validateHelmDiscover(c *Config, g *Discover, p string, add addFunc) {
+	if c.Type != TypeHelm {
+		add(p+".type", "%s: type helm requires the library type to be helm", p)
+	}
+	if g.CrdPath != "" {
+		add(p+".crdPath", "%s: crdPath is only supported for type github", p)
+	}
+	if len(g.Assets) > 0 {
+		add(p+".assets", "%s: assets is only supported for type github", p)
+	}
+	if g.DedupeCrds != nil {
+		add(p+".dedupeCrds", "%s: dedupeCrds is only supported for type github", p)
+	}
+	if g.VersionPrefix != nil {
+		add(p+".versionPrefix", "%s: versionPrefix is only supported for type github", p)
+	}
+	if g.Chart == "" {
+		add(p+".chart", "%s: chart is required", p)
+	}
+	if g.Repo == "" && !strings.HasPrefix(g.Chart, "oci://") {
+		add(p+".repo", "%s: repo is required unless chart is an oci:// reference", p)
+	}
+	validateHelm(p, g.Chart, g.Repo, g.SchemaMode, g.Auth, add)
 }
 
 var githubRepoRe = regexp.MustCompile(`^(?:https?://)?(?:www\.)?github\.com/([^/\s]+)/([^/\s]+?)(?:\.git)?/?$`)

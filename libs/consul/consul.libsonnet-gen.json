@@ -1,6 +1,6 @@
 {
   "description": "consul jsonnet library",
-  "prefix": "^com\\.hashicorp\\.consul\\..*",
+  "groups": "consul.hashicorp.com",
   "specs": [
     {
       "output": "0.34.1",

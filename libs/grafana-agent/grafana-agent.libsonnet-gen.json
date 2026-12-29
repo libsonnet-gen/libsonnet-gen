@@ -1,6 +1,6 @@
 {
   "description": "grafana-agent jsonnet library",
-  "prefix": "^com\\.grafana\\..*",
+  "groups": "grafana.com",
   "specs": [
     {
       "output": "0.26.1",

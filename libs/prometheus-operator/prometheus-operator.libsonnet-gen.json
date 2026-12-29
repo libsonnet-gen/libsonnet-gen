@@ -1,6 +1,6 @@
 {
   "description": "prometheus-operator jsonnet library",
-  "prefix": "^com\\.coreos\\..*",
+  "groups": "coreos.com",
   "specs": [
     {
       "output": "0.76.2",

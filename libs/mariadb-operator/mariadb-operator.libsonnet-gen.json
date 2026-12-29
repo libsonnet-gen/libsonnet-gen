@@ -1,6 +1,6 @@
 {
   "description": "mariadb-operator jsonnet library",
-  "prefix": "^com\\.mariadb\\.k8s\\..*",
+  "groups": "k8s.mariadb.com",
   "specs": [
     {
       "output": "25.10.2",

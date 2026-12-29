@@ -75,7 +75,7 @@ func writeConfig(t *testing.T, name string, cfg map[string]any) string {
 
 func TestGenerate_KubernetesCRDsWithPatches(t *testing.T) {
 	cfgPath := writeConfig(t, "widgets", map[string]any{
-		"prefix":   `^com\.example\..*`,
+		"groups":   "example.com",
 		"patchDir": testdata(t, "custom"),
 		"specs": []any{map[string]any{
 			"output": "1.0",
@@ -129,10 +129,10 @@ func TestGenerateType_SameOutputAsConfig(t *testing.T) {
 	}{
 		"kubernetes": {
 			cfg: map[string]any{
-				"prefix": `^com\.example\..*`, "patchDir": testdata(t, "custom"),
+				"groups": "example.com", "patchDir": testdata(t, "custom"),
 				"specs": []any{map[string]any{"crds": []string{testdata(t, "widgets.crd.yaml")}}},
 			},
-			flags: []string{"kubernetes", "--crds", testdata(t, "widgets.crd.yaml"), "--prefix", `^com\.example\..*`, "--patch-dir", testdata(t, "custom")},
+			flags: []string{"kubernetes", "--crds", testdata(t, "widgets.crd.yaml"), "--groups", "example.com", "--patch-dir", testdata(t, "custom")},
 		},
 		"jsonschema": {
 			cfg:   map[string]any{"type": "jsonschema", "description": "d", "specs": []any{map[string]any{"schema": testdata(t, "schema.json")}}},
@@ -185,7 +185,8 @@ func TestGenerateType(t *testing.T) {
 		{[]string{"generate", "jsonschema", "--schema", testdata(t, "missing.json"), "-o", out}, "missing.json"},
 		{[]string{"generate", "jsonschema", "--schema", testdata(t, "schema.json"), "-o", out, "--name", "bad name"}, "library name"},
 		{[]string{"generate", "kubernetes", "-o", out}, "exactly one of --crds and --openapi"},
-		{[]string{"generate", "openapi", "--openapi", testdata(t, "petstore.yaml"), "--prefix", "x", "-o", out}, "flag provided but not defined"},
+		{[]string{"generate", "kubernetes", "--crds", testdata(t, "widgets.crd.yaml"), "--prefix", "x", "-o", out}, "flag provided but not defined"},
+		{[]string{"generate", "openapi", "--openapi", testdata(t, "petstore.yaml"), "--groups", "x", "-o", out}, "flag provided but not defined"},
 		{[]string{"jsonschema", "--schema", testdata(t, "schema.json")}, "flag provided but not defined"},
 		{[]string{"helm", "--chart", testdata(t, "chart")}, "flag provided but not defined"},
 		{[]string{"--target", "jsonschema"}, "flag provided but not defined"},

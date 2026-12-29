@@ -10,16 +10,19 @@ import (
 	"github.com/libsonnet-gen/libsonnet-gen/pkg/config"
 )
 
-// List returns the versions a spec generator would consider, newest first
+// List returns the versions discovery would consider, newest first
 // and filtered by includeVersions, without reading CRD trees or files: GitHub
-// tag names in API order, or chart versions. It lists at most versionLimit
-// (default 10) versions.
-func List(ctx context.Context, cfg config.TargetGenerator, helmLister VersionLister) ([]string, error) {
+// tag/release names in API order, or chart versions. It lists at most
+// versionLimit (default 10) versions.
+func List(ctx context.Context, cfg config.Discover, helmLister VersionLister) ([]string, error) {
 	switch cfg.Type {
 	case config.GeneratorGitHub:
 		tg, err := NewGitHub(cfg)
 		if err != nil {
 			return nil, err
+		}
+		if len(tg.Assets) > 0 {
+			return tg.ListReleases(ctx)
 		}
 		return tg.ListTags(ctx)
 	case config.GeneratorHelm:
@@ -29,7 +32,7 @@ func List(ctx context.Context, cfg config.TargetGenerator, helmLister VersionLis
 		}
 		return g.discover(ctx)
 	default:
-		return nil, xerrors.Newf("unknown spec generator type: %s", cfg.Type)
+		return nil, xerrors.Newf("unknown discover type: %s", cfg.Type)
 	}
 }
 
@@ -53,6 +56,20 @@ func (tg *GitHub) ListTags(ctx context.Context) ([]string, error) {
 			}
 		}
 		next = nextPageURL(hdr.Get("Link"))
+	}
+	return names, nil
+}
+
+// ListReleases returns the tag names of the newest VersionLimit non-draft
+// releases matching IncludeVersions that contain all configured Assets.
+func (tg *GitHub) ListReleases(ctx context.Context) ([]string, error) {
+	specs, err := tg.collectReleaseTargets(ctx)
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, 0, len(specs))
+	for _, s := range specs {
+		names = append(names, s.Pin.Version)
 	}
 	return names, nil
 }

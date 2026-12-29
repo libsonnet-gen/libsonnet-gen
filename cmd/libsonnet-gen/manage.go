@@ -77,18 +77,19 @@ func addCommand(st streams) *cli.Command {
 		Usage:     "add a library to " + manifest.FileName + " from a source, inferring its type, and install it",
 		ArgsUsage: "<name> <source>",
 		Description: `The source is an oci:// chart, a chart name with --repo, a local chart
-directory or .tgz (helm); a GitHub repository URL with --crd-path
-(kubernetes, versions discovered from tags); or a URL or file that is read
-once: an OpenAPI document (openapi), CRDs (kubernetes) or a JSON Schema
-(jsonschema). --type skips inference. Without --prefix, a Kubernetes
-prefix is derived from the CRD groups.`,
+directory or .tgz (helm); a GitHub repository URL with --crd-path or --assets
+(kubernetes, versions discovered from tags or releases); or a URL or file that
+is read once: an OpenAPI document (openapi), CRDs (kubernetes) or a JSON
+Schema (jsonschema). --type skips inference. Without --groups, Kubernetes API
+groups are derived from the CRDs.`,
 		Flags: append([]cli.Flag{
 			manifestFlag(),
 			&cli.StringFlag{Name: "type", Usage: "kubernetes, jsonschema, openapi or helm (default: inferred)", Validator: oneOf("kubernetes", "jsonschema", "openapi", "helm")},
 			&cli.StringFlag{Name: "output", Aliases: []string{"o"}, Usage: "library directory, relative to the project root (default: lib/<name>)"},
 			descriptionFlag(), patchDirFlag(), extensionDirFlag(),
-			prefixFlag(), includeFlag(), repoFlag(), versionFlag(), schemaModeFlag(""),
+			groupsFlag(), includeFlag(), repoFlag(), versionFlag(), schemaModeFlag(""),
 			&cli.StringFlag{Name: "crd-path", Usage: "kubernetes: directory of the CRD manifests in a GitHub repository"},
+			&cli.StringSliceFlag{Name: "assets", Aliases: []string{"asset"}, Usage: "kubernetes: release asset file name containing CRDs in a GitHub repository (repeatable)"},
 			&cli.StringFlag{Name: "username-env", Usage: "helm: environment variable holding the registry/repository username"},
 			&cli.StringFlag{Name: "password-env", Usage: "helm: environment variable holding the password"},
 			&cli.BoolFlag{Name: "no-install", Usage: "only edit the manifest"},
@@ -162,8 +163,9 @@ func inferEntry(ctx context.Context, c *cli.Command, root, name string) (*infer.
 	return infer.Infer(ctx, c.Args().Get(1), infer.Flags{
 		Type: c.String("type"), Output: output, Description: c.String("description"),
 		PatchDir: c.String("patch-dir"), ExtensionDir: c.String("extension-dir"),
-		Prefix: c.String("prefix"), CrdPath: c.String("crd-path"), Include: c.String("include"),
-		Repo: c.String("repo"), Version: c.String("version"), SchemaMode: c.String("schema-mode"),
+		Groups: c.StringSlice("groups"), CrdPath: c.String("crd-path"), Assets: c.StringSlice("assets"),
+		Include: c.String("include"),
+		Repo:    c.String("repo"), Version: c.String("version"), SchemaMode: c.String("schema-mode"),
 		UsernameEnv: c.String("username-env"), PasswordEnv: c.String("password-env"),
 	}, infer.Options{Root: root, Cwd: cwd})
 }
@@ -213,7 +215,7 @@ func outdatedCommand(st streams) *cli.Command {
 		ArgsUsage: "[name...]",
 		Description: `Checks the libraries of ` + manifest.FileName + `, or with --config the given
 <name>.libsonnet-gen.json files. Versions come from Helm repositories and
-registries, spec generators, and the tags of the GitHub repositories that
+registries, discover blocks, and the tags of the GitHub repositories that
 crds, openapi and schema URLs point at. Set GITHUB_TOKEN to raise the GitHub
 API rate limit.`,
 		Flags: append([]cli.Flag{
@@ -327,14 +329,20 @@ func readLibraryFiles(c *cli.Command, patterns []string) ([]libraryFile, error) 
 }
 
 // checkFiles returns a check for every library file matching patterns, sorted
-// by library name.
+// by library name, reading any sibling libsonnet-gen.lock.
 func checkFiles(ctx context.Context, c *cli.Command, patterns []string, opts install.OutdatedOptions) ([]func() []install.Row, error) {
 	libs, err := readLibraryFiles(c, patterns)
 	if err != nil {
 		return nil, err
 	}
 	return lo.Map(libs, func(f libraryFile, _ int) func() []install.Row {
-		return func() []install.Row { return install.Outdated(ctx, f.lib.Config.Dir, &lock.Lock{}, f.lib, opts) }
+		return func() []install.Row {
+			lk, err := lock.Read(f.lib.Config.Dir)
+			if err != nil {
+				return []install.Row{{Name: f.lib.Name, Status: install.StatusError, Error: err.Error()}}
+			}
+			return install.Outdated(ctx, f.lib.Config.Dir, lk, f.lib, opts)
+		}
 	}), nil
 }
 
@@ -396,12 +404,12 @@ func updateCommand(st streams) *cli.Command {
 		Name:      "update",
 		Usage:     "move versions pinned in " + manifest.FileName + " to the newest release and install them",
 		ArgsUsage: "[name...]",
-		Description: `Rewrites helm.version and specGenerator.versions to the newest version
+		Description: `Rewrites helm.version and discover.versions to the newest version
 matching includeVersions (stable releases by default), then installs the
-changed libraries. With --config, updates versions in GitHub URLs instead:
-patch releases replace targets and newer minor or major releases add targets.
-Floating versions (discovered versions, charts without a version) are pinned
-in the lock instead: use install --refresh for those.`,
+changed libraries. With --config, updates standalone library files and their
+per-library locks (both discover configs and GitHub URLs in specs). Floating
+versions in a manifest (discovered versions, charts without a version) are
+pinned in the lock instead: use install --refresh for those.`,
 		Flags: append([]cli.Flag{
 			manifestFlag(),
 			&cli.StringSliceFlag{Name: "config", Aliases: []string{"c"}, Usage: "update this library file instead of the manifest; repeatable, may be a glob such as 'libs/*/*.libsonnet-gen.json'"},

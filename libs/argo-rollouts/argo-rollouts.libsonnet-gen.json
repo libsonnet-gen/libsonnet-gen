@@ -1,6 +1,6 @@
 {
   "description": "argo-rollouts jsonnet library",
-  "prefix": "^io\\.argoproj\\..*",
+  "groups": "argoproj.io",
   "specs": [
     {
       "output": "1.7.0",

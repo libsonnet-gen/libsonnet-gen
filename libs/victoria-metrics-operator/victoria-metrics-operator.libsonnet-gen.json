@@ -1,6 +1,6 @@
 {
   "description": "victoria-metrics-operator jsonnet library",
-  "prefix": "^com\\.victoriametrics\\.operator\\..*",
+  "groups": "operator.victoriametrics.com",
   "specs": [
     {
       "output": "0.63.0",

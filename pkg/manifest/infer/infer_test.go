@@ -44,6 +44,10 @@ func server(t *testing.T) *httptest.Server {
 			_, _ = w.Write([]byte(`[{"name": "v1.1.0-rc.1", "commit": {"sha": "crc"}}, {"name": "v1.0.0", "commit": {"sha": "c1"}}]`))
 		case "/repos/o/r/git/trees/c1":
 			_, _ = w.Write([]byte(`{"tree": [{"path": "deploy/crds/crds.yaml", "type": "blob"}, {"path": "README.md", "type": "blob"}]}`))
+		case "/repos/o/r/releases":
+			_, _ = w.Write([]byte(`[{"tag_name": "v1.1.0-rc.1", "prerelease": true, "assets": [{"name": "crds.yaml"}]}, {"tag_name": "v1.0.0", "assets": [{"name": "crds.yaml"}]}]`))
+		case "/dl/o/r/releases/download/v1.0.0/crds.yaml":
+			_, _ = w.Write([]byte(crdYAML))
 		default:
 			http.NotFound(w, r)
 		}
@@ -58,7 +62,7 @@ func TestInfer(t *testing.T) {
 	cwd := filepath.Join(root, "sub")
 	require.NoError(t, os.MkdirAll(filepath.Join(cwd, "charts", "app"), 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(cwd, "charts", "app", "Chart.yaml"), []byte("name: app"), 0o644))
-	o := Options{Root: root, Cwd: cwd, GitHubAPI: srv.URL, GitHubRaw: srv.URL + "/raw"}
+	o := Options{Root: root, Cwd: cwd, GitHubAPI: srv.URL, GitHubRaw: srv.URL + "/raw", GitHubDownload: srv.URL + "/dl"}
 	ctx := context.Background()
 
 	tests := map[string]struct {
@@ -85,8 +89,16 @@ func TestInfer(t *testing.T) {
 			"https://github.com/o/r",
 			Flags{Output: "l", CrdPath: "deploy/crds"},
 			Entry{
-				Output: "l", Type: "kubernetes", Prefix: `^(io\.cert-manager|io\.cert-manager\.acme)\..*`,
-				SpecGenerator: &config.TargetGenerator{Type: "github", Repo: "https://github.com/o/r", CrdPath: "deploy/crds"},
+				Output: "l", Type: "kubernetes", Groups: config.StringList{"cert-manager.io"},
+				Discover: &config.Discover{Type: "github", Repo: "https://github.com/o/r", CrdPath: "deploy/crds"},
+			},
+		},
+		"github assets": {
+			"https://github.com/o/r",
+			Flags{Output: "l", Assets: []string{"crds.yaml"}},
+			Entry{
+				Output: "l", Type: "kubernetes", Groups: config.StringList{"cert-manager.io"},
+				Discover: &config.Discover{Type: "github", Repo: "https://github.com/o/r", Assets: config.StringList{"crds.yaml"}},
 			},
 		},
 		"openapi 3": {
@@ -102,7 +114,7 @@ func TestInfer(t *testing.T) {
 		"crd file": {
 			srv.URL + "/crds.yaml",
 			Flags{Output: "l", Description: "d"},
-			Entry{Output: "l", Type: "kubernetes", Description: "d", Prefix: `^(io\.cert-manager|io\.cert-manager\.acme)\..*`, Crds: []string{srv.URL + "/crds.yaml"}},
+			Entry{Output: "l", Type: "kubernetes", Description: "d", Groups: config.StringList{"cert-manager.io"}, Crds: []string{srv.URL + "/crds.yaml"}},
 		},
 		"json schema": {
 			srv.URL + "/schema.json",
@@ -111,8 +123,8 @@ func TestInfer(t *testing.T) {
 		},
 		"explicit type": {
 			srv.URL + "/crds.yaml",
-			Flags{Output: "l", Type: "kubernetes", Prefix: "^x"},
-			Entry{Output: "l", Type: "kubernetes", Prefix: "^x", Crds: []string{srv.URL + "/crds.yaml"}},
+			Flags{Output: "l", Type: "kubernetes", Groups: []string{"example.io"}},
+			Entry{Output: "l", Type: "kubernetes", Groups: config.StringList{"example.io"}, Crds: []string{srv.URL + "/crds.yaml"}},
 		},
 	}
 	for name, tt := range tests {
@@ -130,19 +142,21 @@ func TestInfer(t *testing.T) {
 	}{
 		"html":             {srv.URL + "/page.html", Flags{}, "pass --type"},
 		"unreachable":      {srv.URL + "/missing.json", Flags{}, "pass --type"},
-		"github no path":   {"https://github.com/o/r", Flags{}, "--crd-path"},
+		"github no source": {"https://github.com/o/r", Flags{}, "--crd-path or --assets"},
+		"github both":      {"https://github.com/o/r", Flags{CrdPath: "c", Assets: []string{"a.yaml"}}, "mutually exclusive"},
 		"flag for type":    {srv.URL + "/openapi.yaml", Flags{SchemaMode: "infer"}, "--schema-mode does not apply to type openapi"},
 		"crd-path non-git": {srv.URL + "/crds.yaml", Flags{CrdPath: "x"}, "--crd-path applies only to GitHub"},
+		"assets non-git":   {srv.URL + "/crds.yaml", Flags{Assets: []string{"x.yaml"}}, "--assets applies only to GitHub"},
 	} {
 		_, err := Infer(ctx, tt.source, tt.flags, o)
 		require.ErrorContains(t, err, tt.err, name)
 	}
 }
 
-func TestPrefix(t *testing.T) {
-	p, err := Prefix([]string{"cert-manager.io"})
+func TestCompactGroups(t *testing.T) {
+	gs, err := CompactGroups([]string{"acme.cert-manager.io", "cert-manager.io", "trust-manager.io", "cert-manager.io"})
 	require.NoError(t, err)
-	assert.Equal(t, `^io\.cert-manager\..*`, p)
-	_, err = Prefix(nil)
-	require.ErrorContains(t, err, "--prefix")
+	assert.Equal(t, config.StringList{"cert-manager.io", "trust-manager.io"}, gs)
+	_, err = CompactGroups(nil)
+	require.ErrorContains(t, err, "--groups")
 }

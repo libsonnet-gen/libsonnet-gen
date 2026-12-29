@@ -1,6 +1,6 @@
 {
   "description": "banzaicloud-bank-vaults jsonnet library",
-  "prefix": "^com\\.banzaicloud\\.vault\\..*",
+  "groups": "vault.banzaicloud.com",
   "specs": [
     {
       "output": "1.17",

@@ -1,6 +1,6 @@
 {
   "description": "traefik jsonnet library",
-  "prefix": "^io\\.traefik\\..*",
+  "groups": "traefik.io",
   "specs": [
     {
       "output": "3.6.10",

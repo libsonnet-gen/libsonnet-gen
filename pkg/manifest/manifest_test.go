@@ -35,11 +35,12 @@ func manifestOf(entries string) string { return `{"libraries": {` + entries + `}
 var validCases = map[string]string{
 	"empty":                      `{"libraries": {}}`,
 	"schema key":                 `{"$schema": "` + SchemaURL + `", "libraries": {}}`,
-	"specs":                      manifestOf(`"k8s": {"output": "lib/k8s", "prefix": "^io\\.k8s\\..*", "specs": [{"output": "1.35", "openapi": "https://x/swagger.json"}]}`),
+	"specs":                      manifestOf(`"k8s": {"output": "lib/k8s", "groups": ["api.k8s.io", "apis.pkg.apimachinery.k8s.io"], "specs": [{"output": "1.35", "openapi": "https://x/swagger.json"}]}`),
 	"single spec without output": manifestOf(`"x": {"output": "lib/x", "specs": [{"crds": ["crd.yaml"]}]}`),
-	"target prefix override":     manifestOf(`"x": {"output": "lib/x", "prefix": "^a", "specs": [{"output": "1", "crds": ["crd.yaml"]}, {"output": "2", "crds": ["crd.yaml"], "prefix": "^b"}]}`),
-	"github generator":           manifestOf(`"cm": {"output": "lib/cm", "prefix": "^io\\.cert-manager\\..*", "specGenerator": {"type": "github", "repo": "https://github.com/cert-manager/cert-manager", "crdPath": "deploy/crds"}}`),
-	"helm generator oci":         manifestOf(`"p": {"output": "lib/p", "type": "helm", "specGenerator": {"type": "helm", "chart": "oci://ghcr.io/o/p"}}`),
+	"target groups override":     manifestOf(`"x": {"output": "lib/x", "groups": "a.io", "specs": [{"output": "1", "crds": ["crd.yaml"]}, {"output": "2", "crds": ["crd.yaml"], "groups": "b.io"}]}`),
+	"github discover crdPath":    manifestOf(`"cm": {"output": "lib/cm", "groups": "cert-manager.io", "discover": {"type": "github", "repo": "https://github.com/cert-manager/cert-manager", "crdPath": "deploy/crds"}}`),
+	"github discover assets":     manifestOf(`"cm": {"output": "lib/cm", "groups": "cert-manager.io", "discover": {"type": "github", "repo": "https://github.com/cert-manager/cert-manager", "assets": ["cert-manager.crds.yaml"]}}`),
+	"helm discover oci":          manifestOf(`"p": {"output": "lib/p", "type": "helm", "discover": {"type": "helm", "chart": "oci://ghcr.io/o/p"}}`),
 	"helm shorthand oci":         manifestOf(`"redis": {"output": "lib/redis", "type": "helm", "helm": {"chart": "oci://registry-1.docker.io/bitnamicharts/redis", "version": "20.1.0"}}`),
 	"helm named repo":            manifestOf(`"x": {"output": "lib/x", "type": "helm", "helm": {"chart": "c", "repo": "bitnami"}}`),
 	"helm local chart":           manifestOf(`"x": {"output": "lib/x", "type": "helm", "helm": {"chart": "charts/app", "auth": {"caFile": "ca.pem"}}}`),
@@ -51,34 +52,39 @@ var validCases = map[string]string{
 }
 
 var invalidCases = map[string]struct{ manifest, path, msg string }{
-	"syntax":                  {"{\n  \"libraries\": {},\n}", "", "line 3, column 1"},
-	"no libraries":            {`{}`, "libraries", "libraries is required"},
-	"unknown top-level":       {`{"libraries": {}, "x": 1}`, "", `unknown field "x"`},
-	"bad name":                {manifestOf(`"-x": {"output": "l", "crds": ["crd.yaml"]}`), "libraries.-x", "must start with a letter or digit"},
-	"no output":               {manifestOf(`"x": {"crds": ["crd.yaml"]}`), "libraries.x.output", "output is required"},
-	"libName":                 {manifestOf(`"x": {"output": "l", "libName": "x", "crds": ["crd.yaml"]}`), "libraries.x", `unknown field "libName"`},
-	"path key":                {manifestOf(`"x": {"path": "l", "crds": ["crd.yaml"]}`), "libraries.x", `unknown field "path"`},
-	"output escapes":          {manifestOf(`"x": {"output": "../l", "crds": ["crd.yaml"]}`), "libraries.x.output", "inside the project root"},
-	"absolute output":         {manifestOf(`"x": {"output": "/l", "crds": ["crd.yaml"]}`), "libraries.x.output", "inside the project root"},
-	"output root":             {manifestOf(`"x": {"output": ".", "crds": ["crd.yaml"]}`), "libraries.x.output", "must not be the project root"},
-	"oci repo":                {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "c", "repo": "oci://r/o"}}`), "libraries.x.helm.repo", "set chart to oci://"},
-	"oci generator repo":      {manifestOf(`"x": {"output": "l", "type": "helm", "specGenerator": {"type": "helm", "chart": "c", "repo": "oci://r/o"}}`), "libraries.x.specGenerator.repo", "set chart to oci://"},
-	"prefix on openapi":       {manifestOf(`"x": {"output": "l", "type": "openapi", "prefix": "x", "openapi": "petstore.yaml"}`), "libraries.x.prefix", "prefix is only supported for kubernetes"},
-	"include on kubernetes":   {manifestOf(`"x": {"output": "l", "include": "x", "crds": ["crd.yaml"]}`), "libraries.x.include", "include is only supported for openapi"},
-	"bad regex":               {manifestOf(`"x": {"output": "l", "prefix": "((", "crds": ["crd.yaml"]}`), "libraries.x.prefix", "not a valid regular expression"},
-	"spec patchDir":           {manifestOf(`"x": {"output": "l", "specs": [{"output": "1", "crds": ["crd.yaml"], "patchDir": "c"}]}`), "libraries.x", `unknown field "patchDir"`},
-	"generator prefix":        {manifestOf(`"x": {"output": "l", "prefix": "x", "specGenerator": {"type": "github", "repo": "https://github.com/o/r", "crdPath": "c", "prefix": "x"}}`), "libraries.x", `unknown field "prefix"`},
-	"github without prefix":   {manifestOf(`"x": {"output": "l", "specGenerator": {"type": "github", "repo": "https://github.com/o/r", "crdPath": "c"}}`), "libraries.x.prefix", "prefix is required with a github spec generator"},
-	"two specs no output":     {manifestOf(`"x": {"output": "l", "specs": [{"crds": ["crd.yaml"]}, {"output": "2", "crds": ["crd.yaml"]}]}`), "libraries.x.specs[0].output", "output may be empty only when there is a single target"},
-	"shorthand with specs":    {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "c"}, "specs": [{"output": "1", "helm": {"chart": "c"}}]}`), "libraries.x", "helm cannot be combined with specs or specGenerator"},
-	"password":                {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "oci://r/c", "auth": {"password": "hunter2"}}}`), "libraries.x", `unknown field "password"`},
-	"wrong source for type":   {manifestOf(`"x": {"output": "l", "type": "jsonschema", "crds": ["crd.yaml"]}`), "libraries.x.crds", `"crds" is not supported for type "jsonschema"`},
-	"crds and openapi":        {manifestOf(`"x": {"output": "l", "specs": [{"output": "1", "crds": ["crd.yaml"], "openapi": "petstore.yaml"}]}`), "libraries.x.specs[0]", "mutually exclusive"},
-	"no source":               {manifestOf(`"x": {"output": "l"}`), "libraries.x", "either specs or specGenerator must be set"},
-	"half auth":               {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "oci://r/c", "auth": {"usernameEnv": "U"}}}`), "libraries.x.helm.auth", "must be set together"},
-	"bad schema mode":         {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "oci://r/c", "schemaMode": "guess"}}`), "libraries.x.helm.schemaMode", "schemaMode"},
-	"limit and versions":      {manifestOf(`"x": {"output": "l", "prefix": "x", "specGenerator": {"type": "github", "repo": "https://github.com/o/r", "crdPath": "c", "versionLimit": 2, "versions": ["1"]}}`), "libraries.x.specGenerator.versionLimit", "mutually exclusive"},
-	"generator type mismatch": {manifestOf(`"x": {"output": "l", "specGenerator": {"type": "helm", "repo": "https://c", "chart": "a"}}`), "libraries.x.specGenerator.type", "library type to be helm"},
+	"syntax":                 {"{\n  \"libraries\": {},\n}", "", "line 3, column 1"},
+	"no libraries":           {`{}`, "libraries", "libraries is required"},
+	"unknown top-level":      {`{"libraries": {}, "x": 1}`, "", `unknown field "x"`},
+	"bad name":               {manifestOf(`"-x": {"output": "l", "crds": ["crd.yaml"]}`), "libraries.-x", "must start with a letter or digit"},
+	"no output":              {manifestOf(`"x": {"crds": ["crd.yaml"]}`), "libraries.x.output", "output is required"},
+	"libName":                {manifestOf(`"x": {"output": "l", "libName": "x", "crds": ["crd.yaml"]}`), "libraries.x", `unknown field "libName"`},
+	"path key":               {manifestOf(`"x": {"path": "l", "crds": ["crd.yaml"]}`), "libraries.x", `unknown field "path"`},
+	"output escapes":         {manifestOf(`"x": {"output": "../l", "crds": ["crd.yaml"]}`), "libraries.x.output", "inside the project root"},
+	"absolute output":        {manifestOf(`"x": {"output": "/l", "crds": ["crd.yaml"]}`), "libraries.x.output", "inside the project root"},
+	"output root":            {manifestOf(`"x": {"output": ".", "crds": ["crd.yaml"]}`), "libraries.x.output", "must not be the project root"},
+	"oci repo":               {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "c", "repo": "oci://r/o"}}`), "libraries.x.helm.repo", "set chart to oci://"},
+	"oci discover repo":      {manifestOf(`"x": {"output": "l", "type": "helm", "discover": {"type": "helm", "chart": "c", "repo": "oci://r/o"}}`), "libraries.x.discover.repo", "set chart to oci://"},
+	"groups on openapi":      {manifestOf(`"x": {"output": "l", "type": "openapi", "groups": "example.io", "openapi": "petstore.yaml"}`), "libraries.x.groups", "groups is only supported for kubernetes"},
+	"include on kubernetes":  {manifestOf(`"x": {"output": "l", "include": "x", "crds": ["crd.yaml"]}`), "libraries.x.include", "include is only supported for openapi"},
+	"bad group":              {manifestOf(`"x": {"output": "l", "groups": "^io\\.x\\..*", "crds": ["crd.yaml"]}`), "libraries.x.groups", "must be a domain name"},
+	"spec patchDir":          {manifestOf(`"x": {"output": "l", "specs": [{"output": "1", "crds": ["crd.yaml"], "patchDir": "c"}]}`), "libraries.x", `unknown field "patchDir"`},
+	"discover prefix":        {manifestOf(`"x": {"output": "l", "groups": "x.io", "discover": {"type": "github", "repo": "https://github.com/o/r", "crdPath": "c", "prefix": "x"}}`), "libraries.x", `unknown field "prefix"`},
+	"github without groups":  {manifestOf(`"x": {"output": "l", "discover": {"type": "github", "repo": "https://github.com/o/r", "crdPath": "c"}}`), "libraries.x.groups", "groups is required with github discovery"},
+	"github neither source":  {manifestOf(`"x": {"output": "l", "groups": "x.io", "discover": {"type": "github", "repo": "https://github.com/o/r"}}`), "libraries.x.discover", "either crdPath or assets is required"},
+	"github both sources":    {manifestOf(`"x": {"output": "l", "groups": "x.io", "discover": {"type": "github", "repo": "https://github.com/o/r", "crdPath": "c", "assets": ["a.yaml"]}}`), "libraries.x.discover", "mutually exclusive"},
+	"asset with slash":       {manifestOf(`"x": {"output": "l", "groups": "x.io", "discover": {"type": "github", "repo": "https://github.com/o/r", "assets": ["dir/a.yaml"]}}`), "libraries.x.discover.assets", "must be a file name, not a path"},
+	"two specs no output":    {manifestOf(`"x": {"output": "l", "specs": [{"crds": ["crd.yaml"]}, {"output": "2", "crds": ["crd.yaml"]}]}`), "libraries.x.specs[0].output", "output may be empty only when there is a single target"},
+	"shorthand with specs":   {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "c"}, "specs": [{"output": "1", "helm": {"chart": "c"}}]}`), "libraries.x", "helm cannot be combined with specs or discover"},
+	"password":               {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "oci://r/c", "auth": {"password": "hunter2"}}}`), "libraries.x", `unknown field "password"`},
+	"wrong source for type":  {manifestOf(`"x": {"output": "l", "type": "jsonschema", "crds": ["crd.yaml"]}`), "libraries.x.crds", `"crds" is not supported for type "jsonschema"`},
+	"crds and openapi":       {manifestOf(`"x": {"output": "l", "specs": [{"output": "1", "crds": ["crd.yaml"], "openapi": "petstore.yaml"}]}`), "libraries.x.specs[0]", "mutually exclusive"},
+	"no source":              {manifestOf(`"x": {"output": "l"}`), "libraries.x", "either specs or discover must be set"},
+	"half auth":              {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "oci://r/c", "auth": {"usernameEnv": "U"}}}`), "libraries.x.helm.auth", "must be set together"},
+	"bad schema mode":        {manifestOf(`"x": {"output": "l", "type": "helm", "helm": {"chart": "oci://r/c", "schemaMode": "guess"}}`), "libraries.x.helm.schemaMode", "schemaMode"},
+	"limit and versions":     {manifestOf(`"x": {"output": "l", "groups": "x.io", "discover": {"type": "github", "repo": "https://github.com/o/r", "crdPath": "c", "versionLimit": 2, "versions": ["1"]}}`), "libraries.x.discover.versionLimit", "mutually exclusive"},
+	"discover type mismatch": {manifestOf(`"x": {"output": "l", "discover": {"type": "helm", "repo": "https://c", "chart": "a"}}`), "libraries.x.discover.type", "library type to be helm"},
+	"prefix removed":         {manifestOf(`"x": {"output": "l", "prefix": "^a", "crds": ["crd.yaml"]}`), "libraries.x", `unknown field "prefix"`},
+	"specGenerator removed":  {manifestOf(`"x": {"output": "l", "groups": "x.io", "specGenerator": {"type": "github", "repo": "https://github.com/o/r", "crdPath": "c"}}`), "libraries.x", `unknown field "specGenerator"`},
 }
 
 func TestParse_Valid(t *testing.T) {
@@ -169,7 +175,7 @@ func TestParse_LibraryConfig(t *testing.T) {
 // give the same config, apart from where it lives.
 func TestParse_SameAsLibraryFile(t *testing.T) {
 	root := project(t)
-	body := `{"description": "d", "prefix": "^a", "patchDir": "patches", "specs": [{"output": "1", "crds": ["crd.yaml"]}]}`
+	body := `{"description": "d", "groups": "a.io", "patchDir": "patches", "specs": [{"output": "1", "crds": ["crd.yaml"]}]}`
 	file := filepath.Join(root, "x.libsonnet-gen.json")
 	require.NoError(t, os.WriteFile(file, []byte(body), 0o644))
 	want, err := config.Load(file)

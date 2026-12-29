@@ -1,6 +1,6 @@
 {
   "description": "kubernetes-nmstate jsonnet library",
-  "prefix": "^io\\.nmstate\\..*",
+  "groups": "nmstate.io",
   "specs": [
     {
       "output": "0.74.0",
