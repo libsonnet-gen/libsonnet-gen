@@ -44,33 +44,25 @@ Library names SHALL follow the library name rules of `<name>.libsonnet-gen.json`
 - **THEN** validation fails with an unknown-field error naming the library
 
 ### Requirement: Library entries
-The manifest SHALL have a `libraries` object that maps a library name to its entry. An entry SHALL have exactly the shape of a `<name>.libsonnet-gen.json` file (`type`, `description`, `prefix`, `include`, `patchDir`, `extensionDir`, `specs` or `specGenerator`) plus a required `output`, so a library moves between the two by copy and paste.
+The manifest SHALL have a `libraries` object that maps a library name to its entry. An entry SHALL have the shape of a `<name>.libsonnet-gen.json` file (`type`, `description`, `groups`, `include`, `patchDir`, `extensionDir`, `specs` or `discover`) plus a required `output`.
 
 #### Scenario: Library generated from the manifest
-- **WHEN** the manifest declares `"cert-manager": {"output": "lib/cert-manager", "prefix": "^io\\.cert-manager\\..*", "specGenerator": {"type": "github", "repo": "https://github.com/cert-manager/cert-manager", "crdPath": "deploy/crds"}}`
-- **THEN** the library is generated as if `lib/cert-manager/cert-manager.libsonnet-gen.json` held the same settings without `output`
-
-#### Scenario: Optional top-level keys
-- **WHEN** the manifest contains a `$schema` key
-- **THEN** that key is accepted and ignored
+- **WHEN** the manifest declares `"cert-manager": {"output": "lib/cert-manager", "groups": "cert-manager.io", "discover": {"type": "github", "repo": "https://github.com/cert-manager/cert-manager", "assets": ["cert-manager.crds.yaml"]}}`
+- **THEN** it generates as if `cert-manager.libsonnet-gen.json` held those settings without `output`
 
 ### Requirement: Parity with library files
-Every library that a `<name>.libsonnet-gen.json` can describe SHALL be expressible as a manifest entry and SHALL generate byte-identical files. This includes multiple versions, version subdirectories, spec generators, Helm auth, and patch and extension directories.
+Every library that a `<name>.libsonnet-gen.json` can describe SHALL be expressible as a manifest entry and SHALL generate byte-identical files. This includes multiple versions, version subdirectories, `discover` blocks, Helm auth, and patch and extension directories.
 
 #### Scenario: Existing library files
-- **WHEN** each `libs/<name>/<name>.libsonnet-gen.json` in this repository becomes the manifest entry `<name>`, with `output` `libs/<name>` and its relative paths rebased onto the project root
-- **THEN** every entry validates, and installing it produces the same files as `libsonnet-gen generate --config` on the original file
+- **WHEN** each `libs/<name>/<name>.libsonnet-gen.json` becomes a manifest entry with `output` `libs/<name>`
+- **THEN** every entry validates and matches `generate --config`
 
 ### Requirement: Single-version shorthand
-An entry SHALL accept one source field (`crds`, `openapi`, `schema` or `helm`) directly instead of a `specs` list. It then declares one target without an `output`, generated directly into the entry's `output`. Using the shorthand together with `specs` or `specGenerator` MUST be rejected.
+An entry SHALL accept one source field (`crds`, `openapi`, `schema`, or `helm`) directly instead of `specs`, declaring one target written into `output`. Using the shorthand together with `specs` or `discover` MUST be rejected.
 
-#### Scenario: Helm chart shorthand
-- **WHEN** an entry is `"redis": {"output": "lib/redis", "type": "helm", "helm": {"chart": "oci://registry-1.docker.io/bitnamicharts/redis", "version": "20.1.0"}}`
-- **THEN** `lib/redis/main.libsonnet` is generated, with no version subdirectory
-
-#### Scenario: Shorthand mixed with specs
-- **WHEN** an entry sets both `helm` and `specs`
-- **THEN** validation fails with an error naming the library and both fields
+#### Scenario: Shorthand mixed with discover
+- **WHEN** an entry sets both `helm` and `discover`
+- **THEN** validation fails naming the library and both fields
 
 ### Requirement: Library outputs
 Each entry MUST set `output`, the library's directory. It SHALL be relative to the project root and use `/` as the separator. It MUST stay inside the project root (`..` segments and absolute paths are rejected), MUST NOT be the project root itself, and MUST NOT equal, contain, or be contained in another library's `output`. A target's `output` is a version subdirectory inside it.

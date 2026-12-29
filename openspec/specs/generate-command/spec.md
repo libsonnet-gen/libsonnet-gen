@@ -18,11 +18,15 @@
 - **THEN** it fails because `--config` is required
 
 ### Requirement: Targets come from specs or discovery
-The targets SHALL be the config's `specs`, or the versions discovered by its `specGenerator`. A discovery error SHALL abort the run before anything is generated, wrapped as `spec generator: <err>`.
+The targets SHALL be the config's `specs`, or the versions discovered by its `discover` block. For standalone `discover` configs, `generate --config` SHALL replay versions and recorded URLs from a sibling `libsonnet-gen.lock` when present. A discovery error SHALL abort before anything is generated, wrapped as `discover: <err>`.
 
 #### Scenario: Discovery fails
-- **WHEN** the GitHub API is unreachable for a `specGenerator` config
-- **THEN** the run fails with `spec generator: …` and no library directory is written
+- **WHEN** the GitHub API is unreachable for an unlocked `discover` config
+- **THEN** the run fails with `discover: …` and writes no library directory
+
+#### Scenario: Sibling lock replay
+- **WHEN** `generate --config` runs on a `discover` config with a sibling `libsonnet-gen.lock`
+- **THEN** it generates the locked versions using the recorded URLs without listing upstream releases
 
 ### Requirement: Restrict to versions
 Positional arguments SHALL restrict generation to the targets whose `output` equals one of them. If any argument matches no target, the run MUST fail before generating anything with `unknown version(s) <list>; available: <sorted outputs>`.
@@ -57,15 +61,11 @@ The run SHALL check for cancellation before each target and stop with the cancel
 - **THEN** those credentials are used for the chart's repository or registry
 
 ### Requirement: Generate from flags
-`generate kubernetes|jsonschema|openapi|helm` SHALL build one library from flags. Flag names SHALL equal the config keys they set: `--crds`, `--openapi`, `--prefix` (kubernetes, which needs exactly one of `--crds` and `--openapi`); `--schema` (jsonschema); `--openapi`, `--include` (openapi); `--chart`, `--repo`, `--version`, `--schema-mode` (helm). Relative paths SHALL be resolved against the current directory.
+`generate kubernetes|jsonschema|openapi|helm` SHALL build one library from flags: `--crds`, `--openapi`, `--groups` (`--group`) for `kubernetes`; `--schema` for `jsonschema`; `--openapi`, `--include` for `openapi`; `--chart`, `--repo`, `--version`, `--schema-mode` for `helm`. `--prefix` MUST be rejected as undefined.
 
-#### Scenario: Kubernetes from CRDs
-- **WHEN** `libsonnet-gen generate kubernetes --crds widgets.crd.yaml --prefix '^com\.example\..*' -o lib/widgets` runs
-- **THEN** `lib/widgets/main.libsonnet`, `gen.libsonnet` and `_gen/` are written
-
-#### Scenario: Neither CRDs nor OpenAPI
-- **WHEN** `generate kubernetes -o lib/x` runs without `--crds` or `--openapi`
-- **THEN** it fails with `exactly one of --crds and --openapi is required`
+#### Scenario: Kubernetes with groups
+- **WHEN** `libsonnet-gen generate kubernetes --crds widgets.crd.yaml --groups example.com -o lib/widgets` runs
+- **THEN** `lib/widgets/main.libsonnet`, `gen.libsonnet`, and `_gen/` are written
 
 ### Requirement: Library flags
 Every `generate <type>` SHALL require `-o/--output DIR` and accept `--name` (default: the base name of `DIR`), `--description`, `--patch-dir` and `--extension-dir`. The name MUST follow the library name rules. `generate helm` SHALL also accept the Helm authentication flags.

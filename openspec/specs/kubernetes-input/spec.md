@@ -69,13 +69,13 @@ A target's CRDs SHALL be loaded first, then its OpenAPI documents; a later defin
 - **WHEN** two sources define the same definition name
 - **THEN** the later source wins
 
-### Requirement: Prefix selection
-Definitions SHALL be selected by the target's `prefix` regex. Definitions whose `metadata` refers to `ListMeta` (list kinds) SHALL always be excluded, and definitions whose `metadata` refers to another type SHALL be kept even when they do not match. An invalid prefix MUST fail with `invalid prefix`; no match MUST fail with `no definitions match prefix %q (%d definitions loaded)`.
+### Requirement: Group selection
+Definitions SHALL be selected by reversing each normal-order domain in `groups` into a prefix regular expression. Definitions whose `metadata` refers to `ListMeta` SHALL always be excluded, and definitions whose `metadata` refers to another type SHALL be kept. Invalid domains MUST fail; no match MUST fail rather than writing an empty library.
 
-#### Scenario: Resource with a metadata ref outside the prefix
-- **WHEN** a Kubernetes OpenAPI resource whose `metadata` is `$ref` to `ObjectMeta` does not match the prefix
+#### Scenario: Wrong group
+- **WHEN** CRDs in group `cert-manager.io` are loaded with `"groups": "example.io"`
+- **THEN** generation fails with `no definitions match`
+
+#### Scenario: Resource with metadata ref outside groups
+- **WHEN** a Kubernetes OpenAPI resource whose `metadata` is `$ref` to `ObjectMeta` does not match `groups`
 - **THEN** it is still included
-
-#### Scenario: Wrong prefix
-- **WHEN** CRDs in group `cert-manager.io` are loaded with prefix `^io\.example\..*`
-- **THEN** generation fails with `no definitions match prefix`
