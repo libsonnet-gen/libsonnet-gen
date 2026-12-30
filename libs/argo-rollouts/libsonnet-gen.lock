@@ -1,0 +1,64 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230131424-ef987e4a53ef",
+  "libraries": {
+    "argo-rollouts": {
+      "output": "",
+      "inputs": "sha256:f3fcd532107d8302d176b5df7ac39f6037b76bf3ab2b2a104eae2f23c299422a",
+      "versions": {
+        "1.10.2": {
+          "source": "v1.10.2",
+          "ref": "be8a6221c6c9751cd14497f31a2cb3c33690375a",
+          "fetched": {
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/be8a6221c6c9751cd14497f31a2cb3c33690375a/manifests/crds/analysis-run-crd.yaml": "sha256:bd5fc4bdabe5fb4e7655bdd5e670244bad5d1757aa52f729a193a5fa6e6a729a",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/be8a6221c6c9751cd14497f31a2cb3c33690375a/manifests/crds/analysis-template-crd.yaml": "sha256:bb41aa62329355c5ffb38031822b4515cc2f60c5a94fcae5df6099ddbf8c5a08",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/be8a6221c6c9751cd14497f31a2cb3c33690375a/manifests/crds/cluster-analysis-template-crd.yaml": "sha256:e9689a6f2566acca3c4580c8756963535289ca5092f9fd92727b5770ea0fea68",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/be8a6221c6c9751cd14497f31a2cb3c33690375a/manifests/crds/experiment-crd.yaml": "sha256:a5dcd79b08bcfdd0c134cf8ca2ccd2e347a13864256c3e3a4748407ac0ad4b4d",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/be8a6221c6c9751cd14497f31a2cb3c33690375a/manifests/crds/kustomization.yaml": "sha256:54da2e5c3f936aecdb41a43db0a36b562dedbb7a0040816fbedcde05c250ad87",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/be8a6221c6c9751cd14497f31a2cb3c33690375a/manifests/crds/rollout-crd.yaml": "sha256:1562decc7b3720c31cbe382eeb62b6fbfd236f8e81a1f98644a9774d1e7d7933"
+          },
+          "files": "sha256:bd666f507baf747ccc26233199c5bd6f0091a4f1eadc616a587e7e847316f980"
+        },
+        "1.11.0": {
+          "source": "v1.11.0",
+          "ref": "4087e5cf7861c002e65dbb9052658a0f9fde46a7",
+          "fetched": {
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/4087e5cf7861c002e65dbb9052658a0f9fde46a7/manifests/crds/analysis-run-crd.yaml": "sha256:9d88ed03f214df6122befd574d02e9bdbf28a2b066361886525fb94315ac3b08",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/4087e5cf7861c002e65dbb9052658a0f9fde46a7/manifests/crds/analysis-template-crd.yaml": "sha256:95c0378b10aace2f94728d409a3c9b614971866f00f2a79b24e55925b86df0c6",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/4087e5cf7861c002e65dbb9052658a0f9fde46a7/manifests/crds/cluster-analysis-template-crd.yaml": "sha256:9754c558c141cfd738f9ced677c28b79f6ae0c4be9b6780e33bd261f0ba80375",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/4087e5cf7861c002e65dbb9052658a0f9fde46a7/manifests/crds/experiment-crd.yaml": "sha256:761056e1a6e3c9255868950b1db8afa66268fa7d42210dbba45b413d6a0643d5",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/4087e5cf7861c002e65dbb9052658a0f9fde46a7/manifests/crds/kustomization.yaml": "sha256:54da2e5c3f936aecdb41a43db0a36b562dedbb7a0040816fbedcde05c250ad87",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/4087e5cf7861c002e65dbb9052658a0f9fde46a7/manifests/crds/rollout-crd.yaml": "sha256:4c4f84b29ee91ea5ca8f86b2f019f168f2091821a661b78e3cb3d0dc0f9baf1d"
+          },
+          "files": "sha256:bede2ffeeb50f165a1235a1682ebea2693dfa1b5d1e254927be56a54e59cfdf1"
+        },
+        "1.8.5": {
+          "source": "v1.8.5",
+          "ref": "2c9de84c17a06eef6056f52ba7dfe663f05c671b",
+          "fetched": {
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/2c9de84c17a06eef6056f52ba7dfe663f05c671b/manifests/crds/analysis-run-crd.yaml": "sha256:faaca1b1859b78954c25212e526f4176f75701388f4d1e64031eb20eae5391fe",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/2c9de84c17a06eef6056f52ba7dfe663f05c671b/manifests/crds/analysis-template-crd.yaml": "sha256:0571c500c4dffbd3693a4bf4063b11f5b9e28296972ccab2b1e461642257f697",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/2c9de84c17a06eef6056f52ba7dfe663f05c671b/manifests/crds/cluster-analysis-template-crd.yaml": "sha256:6fa8836f3d0ee477be9d2415e675454935cdb0572c28cf391b10366a570e2461",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/2c9de84c17a06eef6056f52ba7dfe663f05c671b/manifests/crds/experiment-crd.yaml": "sha256:fdaee8ebfe5df574aca29894c42252a6979ca72085c36f81ebe538497e46a444",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/2c9de84c17a06eef6056f52ba7dfe663f05c671b/manifests/crds/kustomization.yaml": "sha256:54da2e5c3f936aecdb41a43db0a36b562dedbb7a0040816fbedcde05c250ad87",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/2c9de84c17a06eef6056f52ba7dfe663f05c671b/manifests/crds/rollout-crd.yaml": "sha256:1f1c5d67088ccf355d1e0681d58bbcaf46a9dd1bf7215769dcd3e6a62053d8aa"
+          },
+          "files": "sha256:129c333318fc46745a88f101de6e665862eed6df23a2a31ef04556caa9c97d33"
+        },
+        "1.9.3": {
+          "source": "v1.9.3",
+          "ref": "57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a",
+          "fetched": {
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a/manifests/crds/analysis-run-crd.yaml": "sha256:eb1052e728aeb5e46eb1c1202958585eb48edc5ba25b406b7b41c1049009477d",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a/manifests/crds/analysis-template-crd.yaml": "sha256:96a871705477bb8876f91630789ce753c8291f0ff5457a8cbc781ff150522369",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a/manifests/crds/cluster-analysis-template-crd.yaml": "sha256:265283fa1dbf10a6b37c3b1e0ece97fa7fe561ca66da8521ca4b194297b31882",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a/manifests/crds/experiment-crd.yaml": "sha256:419f87b0f6b1b3bfaf0020d71e2b3fe269e232a344e175d123dadceaa17de7ab",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a/manifests/crds/kustomization.yaml": "sha256:54da2e5c3f936aecdb41a43db0a36b562dedbb7a0040816fbedcde05c250ad87",
+            "https://raw.githubusercontent.com/argoproj/argo-rollouts/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a/manifests/crds/rollout-crd.yaml": "sha256:d79c0dab9bb386b1c9329fb69cf0d843fff2152b3f7916839755c1aabc7387f5"
+          },
+          "files": "sha256:b71964214022308e90c4e6eb7bb59aef944a77fffe0dd206051654fddce957b2"
+        }
+      }
+    }
+  }
+}
