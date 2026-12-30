@@ -1,0 +1,40 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230131424-ef987e4a53ef",
+  "libraries": {
+    "argo-cd-values": {
+      "output": "",
+      "inputs": "sha256:b5b90a384a28b47dfe9a327dc25be17f4f71e532c0c47b3757ff7cfd29cb2734",
+      "versions": {
+        "10.20.14": {
+          "source": "10.20.14",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-cd-10.20.14/argo-cd-10.20.14.tgz": "sha256:7968492da54e6185dfcdb87d51b15cea29b8a07025e263111d20bc77a2e5fb43"
+          },
+          "files": "sha256:1abe665140fcda3a97da82bb27e1204988616a6c6538b6c30047a411a2b0664f"
+        },
+        "10.20.15": {
+          "source": "10.20.15",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-cd-10.20.15/argo-cd-10.20.15.tgz": "sha256:4784fcb22b4499f5270dd6f33d08e07579f5bd01fa5f0d10434e7a5ad4da1ad5"
+          },
+          "files": "sha256:df6e0a00b4aa8e0103387c2d358220baaaf870b4a7b5c78ce811523ea15f5fb3"
+        },
+        "10.21.0": {
+          "source": "10.21.0",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-cd-10.21.0/argo-cd-10.21.0.tgz": "sha256:e9491409f8c09ba0367bb6c7bcf379f77066ceca1576d496ab3a4c77009127c6"
+          },
+          "files": "sha256:df6e0a00b4aa8e0103387c2d358220baaaf870b4a7b5c78ce811523ea15f5fb3"
+        },
+        "10.21.1": {
+          "source": "10.21.1",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-cd-10.21.1/argo-cd-10.21.1.tgz": "sha256:5b36dca3e68b202ee2ff379a1abed760599039d04715e2cf4d3d042e7abfcecc"
+          },
+          "files": "sha256:9ee0bdc29737a9850f1d1f913c707f4720eaeadd60c81610cd48222cc85bd2ac"
+        }
+      }
+    }
+  }
+}
