@@ -1,0 +1,44 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230131424-ef987e4a53ef",
+  "libraries": {
+    "argo-events": {
+      "output": "",
+      "inputs": "sha256:59c4926d222c32021d4a32336083a1cb9675db2ef53686daa641ce9757917900",
+      "versions": {
+        "1.9.11": {
+          "source": "v1.9.11",
+          "ref": "v1.9.11",
+          "fetched": {
+            "https://github.com/argoproj/argo-events/releases/download/v1.9.11/install.yaml": "sha256:affaae84d8d5e5c967048815d8331b7a0b66bc0ae81f81bc47c7e0b2281ebc86"
+          },
+          "files": "sha256:bd356783b1f939ae247f3818eb031c0d66c81124806c9e4533df71ad052215e0"
+        },
+        "1.9.12": {
+          "source": "v1.9.12",
+          "ref": "v1.9.12",
+          "fetched": {
+            "https://github.com/argoproj/argo-events/releases/download/v1.9.12/install.yaml": "sha256:5cb4c6b8f818d5b19b9216508ae6958f7a869c36f0a9daaa95b73411920b6afd"
+          },
+          "files": "sha256:515c5dee8b6cfa782f5833c7aab04ef34df8ad7b38135549a66661cfe752cc20"
+        },
+        "1.9.13": {
+          "source": "v1.9.13",
+          "ref": "v1.9.13",
+          "fetched": {
+            "https://github.com/argoproj/argo-events/releases/download/v1.9.13/install.yaml": "sha256:85bf1835f93fca017648b4b267476e9d271e73779bc7baceb6265702b3511b5f"
+          },
+          "files": "sha256:5ca3412b63aeb41b9e49dc181cd2783351a6d4cb1b9abf7d2c6f449555ed8364"
+        },
+        "1.9.14": {
+          "source": "v1.9.14",
+          "ref": "v1.9.14",
+          "fetched": {
+            "https://github.com/argoproj/argo-events/releases/download/v1.9.14/install.yaml": "sha256:22f72e01983dcc7291fe45447c948d4837f15df67c1ef2f1bbc8d4deda5d7e06"
+          },
+          "files": "sha256:ad4d70ce591d523a93c1b2a6dc05a788cb997fa8c1b66453f78fcd226e1d69af"
+        }
+      }
+    }
+  }
+}
