@@ -82,6 +82,7 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           BATCH: ${{ matrix.batch }}
         run: |
           gh auth setup-git

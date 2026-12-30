@@ -42,4 +42,16 @@ git -C "${work}" add .
 git -C "${work}" commit -qm init
 got=$("${work}/scripts/open-library-updates.sh" --max 1 --report "${tmp}/nolock-report.json" --open /dev/null --binary "${tmp}/stub-bin")
 test "${got}" = "no file changes: nolock"
+
+# Verify --packages scopes outdated to only requested configs.
+cat >"${tmp}/args-bin" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"${ARGS_FILE}"
+printf '[{"name":"nolock","status":"outdated"}]\n'
+EOF
+chmod +x "${tmp}/args-bin"
+got=$(ARGS_FILE="${tmp}/args.txt" "${work}/scripts/open-library-updates.sh" --dry-run --max 1 --packages "nolock" --open /dev/null --binary "${tmp}/args-bin")
+test "${got}" = "nolock"
+grep -qx 'libs/nolock/nolock.libsonnet-gen.json' "${tmp}/args.txt"
+! grep -q '\*' "${tmp}/args.txt"
 echo "library update selection passed"
