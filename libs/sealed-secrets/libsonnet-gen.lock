@@ -1,0 +1,44 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.1-0.20261230062202-c6a3d165f1d1",
+  "libraries": {
+    "sealed-secrets": {
+      "output": "",
+      "inputs": "sha256:da700ef2426af01b7fa7b9ad49e0a3ed9cc24456e93e1b18fa412fdf44413496",
+      "versions": {
+        "0.24.5": {
+          "source": "v0.24.5",
+          "ref": "64693897d3f03934d1c0063c0dec4175d93c9680",
+          "fetched": {
+            "https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/64693897d3f03934d1c0063c0dec4175d93c9680/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml": "sha256:fb1951508994c3e3d5d9d333fd45e3e6f5d2b159b1f5c3da90dbc86a3b22dedb"
+          },
+          "files": "sha256:08a744e2c97f955a224504004b38b81796e499916dbaa7d7a0fc369138202ad0"
+        },
+        "0.26.2": {
+          "source": "v0.26.2",
+          "ref": "e35ec421ad97e3b012342c42ad2a38c838a98c03",
+          "fetched": {
+            "https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/e35ec421ad97e3b012342c42ad2a38c838a98c03/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml": "sha256:140ba5c756fa2623e9e3960e2f349fb848019427cc0ec02b368681b54cd2a8c2"
+          },
+          "files": "sha256:b297aa5e4fe0b195be09342e689029986ae5406d256b5e4e37102da785d81e9e"
+        },
+        "0.39.1": {
+          "source": "v0.39.1",
+          "ref": "af17f829e4647765d5c576837261bf44863c96cc",
+          "fetched": {
+            "https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/af17f829e4647765d5c576837261bf44863c96cc/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml": "sha256:fb33ba448b89c2c3252480664078b7f4bdf0949426e5280d07ca049c0dbdbfb7"
+          },
+          "files": "sha256:9249d4c274a0d41c09c1b579f055225fb08d97d52a9b09f45de4c4429c96e07c"
+        },
+        "0.41.2": {
+          "source": "v0.41.2",
+          "ref": "51799eb6dd970239e356c1ccffd354fe74408700",
+          "fetched": {
+            "https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/51799eb6dd970239e356c1ccffd354fe74408700/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml": "sha256:6ccc74ae40a65ec4a1ab95baaf34b0beef0591d343fe3aea1104a36a4f283fab"
+          },
+          "files": "sha256:ec3dc91ddcdf9cb602898ed794bf28148acf26a32083cc510c157af9d4d4e386"
+        }
+      }
+    }
+  }
+}
