@@ -1,0 +1,40 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230131424-ef987e4a53ef",
+  "libraries": {
+    "alertmanager-values": {
+      "output": "",
+      "inputs": "sha256:d95e71247dd67f6c1842ad31ca14968ec34342220a9d8634aaa356fc4d07d6ca",
+      "versions": {
+        "2.5.2": {
+          "source": "2.5.2",
+          "fetched": {
+            "https://github.com/prometheus-community/helm-charts/releases/download/alertmanager-2.5.2/alertmanager-2.5.2.tgz": "sha256:521b2976329dfd203c5df48c368330db73c9150a8d0c2c4219926e173a25d5f7"
+          },
+          "files": "sha256:d6e17ac8dffc66498f87340d777896aff98e4f65fe1c361ef50e262f7f1fa1d1"
+        },
+        "2.5.3": {
+          "source": "2.5.3",
+          "fetched": {
+            "https://github.com/prometheus-community/helm-charts/releases/download/alertmanager-2.5.3/alertmanager-2.5.3.tgz": "sha256:f491495f6101e88bf7b8d477375928252cd51262ff818c34d067cba2488919a2"
+          },
+          "files": "sha256:d6e17ac8dffc66498f87340d777896aff98e4f65fe1c361ef50e262f7f1fa1d1"
+        },
+        "2.6.0": {
+          "source": "2.6.0",
+          "fetched": {
+            "https://github.com/prometheus-community/helm-charts/releases/download/alertmanager-2.6.0/alertmanager-2.6.0.tgz": "sha256:24e0fa7bddcc999913277b22c84d40e209d6b97baaeaca638f9f772c80a4d8a2"
+          },
+          "files": "sha256:d6e17ac8dffc66498f87340d777896aff98e4f65fe1c361ef50e262f7f1fa1d1"
+        },
+        "2.6.1": {
+          "source": "2.6.1",
+          "fetched": {
+            "https://github.com/prometheus-community/helm-charts/releases/download/alertmanager-2.6.1/alertmanager-2.6.1.tgz": "sha256:155592293fb7b4ccb62aed32ab93874ee0d2700b3a1698eef3335de6c0780ccc"
+          },
+          "files": "sha256:d6e17ac8dffc66498f87340d777896aff98e4f65fe1c361ef50e262f7f1fa1d1"
+        }
+      }
+    }
+  }
+}
