@@ -1,0 +1,40 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230131424-ef987e4a53ef",
+  "libraries": {
+    "airflow-values": {
+      "output": "",
+      "inputs": "sha256:05cc92cdd3c0f88d987384124f33d8aeeb8523fb013f9c5e764a85a32039e465",
+      "versions": {
+        "1.19.0": {
+          "source": "1.19.0",
+          "fetched": {
+            "https://archive.apache.org/dist/airflow/helm-chart/1.19.0/airflow-1.19.0.tgz": "sha256:3d5735278047856c7698752a9cdb8abc0f9c164a915903f1c1f05cb75734ea7c"
+          },
+          "files": "sha256:b0c2640266b6ea9136fb75387f53bceb414c10e92e2748f6bd8bfaf46a100853"
+        },
+        "1.20.0": {
+          "source": "1.20.0",
+          "fetched": {
+            "https://archive.apache.org/dist/airflow/helm-chart/1.20.0/airflow-1.20.0.tgz": "sha256:29740c59c42960f14ac710069686a70220c011e210b6ca7d7f4d0f748da0917a"
+          },
+          "files": "sha256:ec62a4c659664642bafe8374d829f57f7eb68928a9d8da29cfd16e7f3a89c27d"
+        },
+        "1.21.0": {
+          "source": "1.21.0",
+          "fetched": {
+            "https://archive.apache.org/dist/airflow/helm-chart/1.21.0/airflow-1.21.0.tgz": "sha256:fc3e3c64b8f93b4c5b2c611a78b50f35a456ef9494a82d514f5e2a17a067c821"
+          },
+          "files": "sha256:6e81124d90167ad523c38d1535cc4d2bd123aec39175f875221b76d3683d5ce1"
+        },
+        "1.22.0": {
+          "source": "1.22.0",
+          "fetched": {
+            "https://archive.apache.org/dist/airflow/helm-chart/1.22.0/airflow-1.22.0.tgz": "sha256:1f7d1dfe3d58e2c54899950aba907a43625a18c8b6fb3c54760c21592129a5b6"
+          },
+          "files": "sha256:28452a2c7d11c1742419206e427fae84450e94831b2978e11bb1f933a41676c3"
+        }
+      }
+    }
+  }
+}
