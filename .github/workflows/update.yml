@@ -11,8 +11,7 @@ on:
         default: ""
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 # One update run at a time. A later run waits rather than opening duplicate pull requests.
 concurrency:
@@ -23,9 +22,17 @@ jobs:
   open-pull-requests:
     runs-on: ubuntu-latest
     steps:
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          client-id: ${{ vars.PUBLISH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PUBLISH_APP_KEY }}
+          owner: libsonnet-gen
+          repositories: libsonnet-gen
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
@@ -33,6 +40,7 @@ jobs:
       - run: make build
       - name: Open update pull requests
         env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PACKAGES: ${{ inputs.packages }}

@@ -26,6 +26,12 @@ done
 cd "${root}"
 if [ -n "${report}" ]; then
   rows=$(cat "${report}")
+elif [ -n "${packages}" ]; then
+  cfg_args=()
+  for pkg in ${packages}; do
+    cfg_args+=(--config "libs/${pkg}/${pkg}.libsonnet-gen.json")
+  done
+  rows=$("${binary}" outdated "${cfg_args[@]}" --json)
 else
   rows=$("${binary}" outdated --config 'libs/*/*.libsonnet-gen.json' --json)
 fi
