@@ -31,6 +31,9 @@ func Infer(values []byte) (map[string]any, error) {
 	if err := yaml.Unmarshal(values, &doc); err != nil {
 		return nil, err
 	}
+	if doc.Kind == 0 || (doc.Kind == yaml.DocumentNode && (len(doc.Content) == 0 || (doc.Content[0].Kind == yaml.ScalarNode && doc.Content[0].Tag == "!!null"))) {
+		return root, nil
+	}
 	inf := inferrer{
 		helmDocs: len(helmDocsRe.FindAll(values, 3)) >= 2,
 		params:   bitnamiParams(values),

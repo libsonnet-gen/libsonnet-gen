@@ -304,3 +304,51 @@ func TestSchema_Subcharts(t *testing.T) {
 	assertEval(t, lib, `lib.withReplicaCount(2) + lib.cache.withPort(1) + lib.common.withLabels({a: 'b'})`,
 		`{"replicaCount": 2, "cache": {"port": 1}, "common": {"labels": {"a": "b"}}}`)
 }
+
+func TestInfer_EmptyAndNullDocuments(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+	}{
+		{"empty", ""},
+		{"whitespace", "   \n\t\n"},
+		{"comment_only", "# This subchart has no values.\n# Another comment.\n"},
+		{"empty_doc_marker", "---\n"},
+		{"doc_marker_and_comments", "---\n# comment only\n"},
+		{"null_literal", "null\n"},
+		{"tilde_null", "~\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, err := Infer([]byte(tc.input))
+			require.NoError(t, err)
+			assert.Equal(t, "object", s["type"])
+		})
+	}
+
+	for _, tc := range []struct {
+		name  string
+		input string
+	}{
+		{"sequence", "- item1\n- item2\n"},
+		{"scalar_string", "hello\n"},
+		{"scalar_int", "42\n"},
+	} {
+		t.Run("non_mapping_"+tc.name, func(t *testing.T) {
+			_, err := Infer([]byte(tc.input))
+			require.Error(t, err)
+		})
+	}
+}
+
+func TestSchema_SubchartCommentOnlyValues(t *testing.T) {
+	c, err := chart.LoadArchive(helmtest.Archive(t, map[string]string{
+		"app/Chart.yaml":              "apiVersion: v2\nname: app\nversion: 0.1.0\n",
+		"app/values.yaml":             "enabled: true\n",
+		"app/charts/crds/Chart.yaml":  "apiVersion: v2\nname: crds\nversion: 0.1.0\n",
+		"app/charts/crds/values.yaml": "# This subchart ships CRDs only and has no values.\n",
+	}))
+	require.NoError(t, err)
+
+	lib := compileChart(t, c)
+	assertEval(t, lib, `lib.withEnabled(false)`, `{"enabled": false}`)
+}
