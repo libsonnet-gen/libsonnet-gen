@@ -1,0 +1,48 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230131424-ef987e4a53ef",
+  "libraries": {
+    "amazon-vpc-resource-controller": {
+      "output": "",
+      "inputs": "sha256:d065c5e9aad372591adf9d19a7bbc5b6ca27b3717ca3c4e857baf6b37221322a",
+      "versions": {
+        "1.8.0": {
+          "source": "v1.8.0",
+          "ref": "a292ece5c6ae3b8181c3b62ffd510c3b8e838f72",
+          "fetched": {
+            "https://raw.githubusercontent.com/aws/amazon-vpc-resource-controller-k8s/a292ece5c6ae3b8181c3b62ffd510c3b8e838f72/config/crd/bases/vpcresources.k8s.aws_cninodes.yaml": "sha256:108beea69ab1d15e5944baf1ae9a8cdd966a13e37e3be9438edd3e77943ec27f",
+            "https://raw.githubusercontent.com/aws/amazon-vpc-resource-controller-k8s/a292ece5c6ae3b8181c3b62ffd510c3b8e838f72/config/crd/bases/vpcresources.k8s.aws_securitygrouppolicies.yaml": "sha256:c5d5bde7330ae7626de19e073419544eff939aee3bd13295defb91ad4cbd467b"
+          },
+          "files": "sha256:475b55d871309233793f064124ffbfb4cd9a425b073f17f99393fa1b46e0c916"
+        },
+        "1.8.1": {
+          "source": "v1.8.1",
+          "ref": "62588b4f6da1b3fefc3368f8930d1851497bec3d",
+          "fetched": {
+            "https://raw.githubusercontent.com/aws/amazon-vpc-resource-controller-k8s/62588b4f6da1b3fefc3368f8930d1851497bec3d/config/crd/bases/vpcresources.k8s.aws_cninodes.yaml": "sha256:605ddd3d975670da7ab1cac9b1ae392b7dd03a10e6d74645363f038d3a96618a",
+            "https://raw.githubusercontent.com/aws/amazon-vpc-resource-controller-k8s/62588b4f6da1b3fefc3368f8930d1851497bec3d/config/crd/bases/vpcresources.k8s.aws_securitygrouppolicies.yaml": "sha256:c5d5bde7330ae7626de19e073419544eff939aee3bd13295defb91ad4cbd467b"
+          },
+          "files": "sha256:ec87df985f8f6e18e7665f5bde79592d4287eae0a51c3b25f25c65c7429341d0"
+        },
+        "1.8.2": {
+          "source": "v1.8.2",
+          "ref": "7f84cf895a6f86ab5bb04ec08de688fc8c827fb7",
+          "fetched": {
+            "https://raw.githubusercontent.com/aws/amazon-vpc-resource-controller-k8s/7f84cf895a6f86ab5bb04ec08de688fc8c827fb7/config/crd/bases/vpcresources.k8s.aws_cninodes.yaml": "sha256:98d11aa19f995c59ea8c5914820fed87c621a66a41c4d6ee101f1f015a81501d",
+            "https://raw.githubusercontent.com/aws/amazon-vpc-resource-controller-k8s/7f84cf895a6f86ab5bb04ec08de688fc8c827fb7/config/crd/bases/vpcresources.k8s.aws_securitygrouppolicies.yaml": "sha256:c5d5bde7330ae7626de19e073419544eff939aee3bd13295defb91ad4cbd467b"
+          },
+          "files": "sha256:93fbee38033eed3e3dd549f1a10dcbbe860f003c98de73854d01ba0fabdd9981"
+        },
+        "1.8.4": {
+          "source": "v1.8.4",
+          "ref": "7cd330aa6a7e4ccbd79fb9c669449bccaa4269c3",
+          "fetched": {
+            "https://raw.githubusercontent.com/aws/amazon-vpc-resource-controller-k8s/7cd330aa6a7e4ccbd79fb9c669449bccaa4269c3/config/crd/bases/vpcresources.k8s.aws_cninodes.yaml": "sha256:64c509431f5daa7493bfedb45bdd0eeca0ca62218509f0c4ba49359316274457",
+            "https://raw.githubusercontent.com/aws/amazon-vpc-resource-controller-k8s/7cd330aa6a7e4ccbd79fb9c669449bccaa4269c3/config/crd/bases/vpcresources.k8s.aws_securitygrouppolicies.yaml": "sha256:c5d5bde7330ae7626de19e073419544eff939aee3bd13295defb91ad4cbd467b"
+          },
+          "files": "sha256:58d01e6a8b5188340506692f9c752884c133a526ae8056a364c52d4f8829e728"
+        }
+      }
+    }
+  }
+}
