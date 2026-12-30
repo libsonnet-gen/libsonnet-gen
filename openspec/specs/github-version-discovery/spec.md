@@ -45,16 +45,30 @@ The CRD files of a version SHALL be the blobs under `crdPath`, recursively, endi
 - **WHEN** `crdPath` is `deploy/crds` and a CRD is at `deploy/crds/v1/a.yaml`
 - **THEN** `a.yaml` is included
 
-### Requirement: Prefix from the generator
-Discovered targets SHALL have no `prefix` of their own; the library-level `prefix` SHALL be used. The library-level `patchDir` and `extensionDir` SHALL apply to every discovered target.
-
-#### Scenario: Generator prefix
-- **WHEN** a library with a `github` generator sets `"prefix": "^io\\.cert-manager\\..*"`
-- **THEN** every discovered version is filtered with that prefix
-
 ### Requirement: GitHub token
 GitHub API and raw requests SHALL use `GITHUB_TOKEN` when set. Without it, discovery SHALL warn `no GitHub token found (GITHUB_TOKEN), using unauthenticated requests (60 req/hr limit)`. A 403 or 429 from GitHub SHALL add the hint `(GitHub rate limit? set GITHUB_TOKEN)`.
 
 #### Scenario: Rate limited
 - **WHEN** the GitHub API answers 403 and no token is set
 - **THEN** the error includes `(GitHub rate limit? set GITHUB_TOKEN)`
+
+### Requirement: Release asset discovery
+When `discover.assets` is set, discovery SHALL list GitHub releases, skip drafts, prereleases matching `includeVersions`, and releases missing any required asset, and expand `{version}` and `{tag}` placeholders.
+
+#### Scenario: Missing asset skipped
+- **WHEN** a newer release lacks a configured asset file name
+- **THEN** discovery skips that release and keeps older matching releases
+
+### Requirement: URL replay from pins
+When `Pin.URLs` is populated from a lockfile, discovery SHALL return targets using those URLs without making listing or git tree API requests.
+
+#### Scenario: Locked replay
+- **WHEN** discovery runs with pinned refs and recorded URLs
+- **THEN** no GitHub listing or tree requests are sent
+
+### Requirement: Groups from discovery
+GitHub discovery SHALL require library-level `groups` in normal domain order and apply them to every discovered target.
+
+#### Scenario: Missing groups
+- **WHEN** a GitHub `discover` block omits library-level `groups`
+- **THEN** validation fails with `groups is required with github discovery`

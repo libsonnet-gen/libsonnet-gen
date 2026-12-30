@@ -1,3 +1,0 @@
-kind: Added
-body: Support GitHub release assets (`discover.assets` / `--assets`) in version discovery and per-library `libsonnet-gen.lock` files for standalone `discover` configs in `generate --config`, `outdated --config`, and `update --config`
-time: 2026-12-29T20:44:21.967357378Z

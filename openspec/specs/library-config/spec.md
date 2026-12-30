@@ -34,13 +34,6 @@ Relative `output`, `crds`, `openapi`, `schema`, `patchDir`, `extensionDir`, `hel
 - **WHEN** `generate --config libs/k8s/k8s.libsonnet-gen.json` runs from the repository root and a target has `"output": "1.35"`
 - **THEN** output goes to `libs/k8s/1.35/`
 
-### Requirement: specs or specGenerator
-Exactly one of `specs` and `specGenerator` MUST be set: `either specs or specGenerator must be set`, or `specs and specGenerator are mutually exclusive`.
-
-#### Scenario: Both set
-- **WHEN** a config sets `specs` and `specGenerator`
-- **THEN** validation fails with `specs and specGenerator are mutually exclusive`
-
 ### Requirement: Target output
 Each target's `output` MUST be a relative path inside the config file's directory, else `specs[i]: output %q must be a relative path inside the config file's directory`. `output` MAY be empty only when there is a single target, else `specs[i]: output may be empty only when there is a single target`; that target is written into the config file's directory. Outputs MUST be unique, else `specs[i]: output %q is already used by specs[j]`.
 
@@ -96,31 +89,6 @@ A `helm` object SHALL require `chart` and accept `repo`, `version`, `schemaMode`
 - **WHEN** `auth` sets `certFile` without `keyFile`
 - **THEN** validation fails
 
-### Requirement: specGenerator settings
-`specGenerator.type` MUST be `github` or `helm`. `includeVersions` SHALL default to `^v?\d+\.\d+\.\d+$` and MUST compile. `versionLimit` MUST be at least 1 and MUST NOT be combined with `versions`. A generator MUST NOT set `prefix`, `patchDir` or `extensionDir`; the library-level keys apply to every discovered target.
-
-#### Scenario: Limit with explicit versions
-- **WHEN** `versionLimit` and `versions` are both set
-- **THEN** validation fails with `versionLimit and versions are mutually exclusive`
-
-### Requirement: GitHub generator settings
-A `github` generator SHALL only be allowed for `kubernetes` libraries. `repo` MUST be a `github.com/<owner>/<repo>` URL and `crdPath` MUST be set. The library-level `prefix` MUST be set, else `prefix is required with a github spec generator`. `dedupeCrds` SHALL default to `true` and `versionPrefix` to `v`.
-
-#### Scenario: Non-GitHub repo
-- **WHEN** `repo` is `https://gitlab.com/a/b`
-- **THEN** validation fails with `repo "https://gitlab.com/a/b" is not a GitHub repository URL (https://github.com/<owner>/<repo>)`
-
-#### Scenario: No prefix
-- **WHEN** a `github` generator is used and the library sets no `prefix`
-- **THEN** validation fails with `prefix is required with a github spec generator`
-
-### Requirement: Helm generator settings
-A `helm` generator SHALL only be allowed for `helm` libraries. `chart` MUST be set, and `repo` MUST be set unless `chart` starts with `oci://`. `repo`, `schemaMode` and `auth` follow the Helm target rules, so `repo` MUST NOT be `oci://`.
-
-#### Scenario: OCI chart without repo
-- **WHEN** a `helm` generator sets `"chart": "oci://ghcr.io/x/charts/app"` and no `repo`
-- **THEN** validation passes
-
 ### Requirement: Library file name
 A single-library config file MUST be named `<name>.libsonnet-gen.json`, else `config file %q must be named <name>.libsonnet-gen.json`. `<name>` SHALL be the library name. It MUST start with a letter or digit and contain only letters, digits, `.`, `_` and `-`. A file holds exactly one library; several libraries belong in the manifest `libsonnet-gen.json`.
 
@@ -137,15 +105,15 @@ A single-library config file MUST be named `<name>.libsonnet-gen.json`, else `co
 - **THEN** loading fails with `unknown field "libName"`
 
 ### Requirement: Library-level filters
-`prefix` SHALL be set at the library level and apply to every target; a target's own `prefix` SHALL override it. `prefix` is only for `kubernetes` libraries, else `prefix is only supported for kubernetes libraries (use include for openapi)`. `include` (library or target, target wins) is only for `openapi` libraries, else `include is only supported for openapi libraries`. Both MUST compile as Go regular expressions.
+Kubernetes configs SHALL filter definitions with `groups` (a domain string or list in normal domain order) at the library level, overridable per target. OpenAPI configs SHALL use `include` (library or target, target wins) as a Go regular expression. Setting `prefix` SHALL be rejected as an unknown field.
 
-#### Scenario: Override for one version
-- **WHEN** the library sets `"prefix": "^a"` and one target sets `"prefix": "^b"`
-- **THEN** that target is filtered with `^b` and the others with `^a`
+#### Scenario: Regex rejected
+- **WHEN** `groups` is set to `^io\.x\..*`
+- **THEN** validation fails stating it must be a domain name
 
-#### Scenario: prefix on an openapi library
-- **WHEN** an `openapi` library sets `prefix`
-- **THEN** validation fails with `prefix is only supported for kubernetes libraries (use include for openapi)`
+#### Scenario: Target override
+- **WHEN** the library sets `"groups": "a.io"` and one target sets `"groups": "b.io"`
+- **THEN** that target filters by `b.io` and the others by `a.io`
 
 ### Requirement: Library-level patches
 `patchDir` and `extensionDir` SHALL be set at the library level and apply to every target, listed or discovered. Targets and generators MUST NOT set them.
@@ -153,3 +121,31 @@ A single-library config file MUST be named `<name>.libsonnet-gen.json`, else `co
 #### Scenario: Target patchDir
 - **WHEN** a target sets `"patchDir": "custom"`
 - **THEN** loading fails with `unknown field "patchDir"`
+
+### Requirement: specs or discover
+A library config SHALL set either `specs` or `discover`, never both. Setting `specGenerator` SHALL be rejected as an unknown field.
+
+#### Scenario: Legacy field rejected
+- **WHEN** a config contains `specGenerator`
+- **THEN** validation fails with `unknown field "specGenerator"`
+
+### Requirement: discover settings
+`discover` SHALL accept `type` (`github` or `helm`), `versionLimit` (default 10), `versions`, `includeVersions`, and source-specific settings. `versionLimit` and `versions` SHALL be mutually exclusive.
+
+#### Scenario: Mutually exclusive limits
+- **WHEN** `discover` sets both `versionLimit` and `versions`
+- **THEN** validation fails reporting them as mutually exclusive
+
+### Requirement: GitHub discovery settings
+For `type: "github"`, `discover` SHALL require `repo` and library-level `groups`, and SHALL accept either `crdPath` or `assets`, never both. Asset names SHALL be file names without `/`.
+
+#### Scenario: Asset with path separator
+- **WHEN** `discover.assets` contains `dir/crds.yaml`
+- **THEN** validation fails stating asset names must be file names, not paths
+
+### Requirement: Helm discovery settings
+For `type: "helm"`, `discover` SHALL require `chart` and SHALL require `repo` unless `chart` starts with `oci://`. `repo`, `schemaMode`, and `auth` follow the Helm target rules, so `repo` MUST NOT start with `oci://`.
+
+#### Scenario: OCI chart without repo
+- **WHEN** a `helm` `discover` block sets `"chart": "oci://ghcr.io/x/charts/app"` and omits `repo`
+- **THEN** validation passes
