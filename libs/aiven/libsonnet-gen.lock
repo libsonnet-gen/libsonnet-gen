@@ -1,0 +1,44 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230131424-ef987e4a53ef",
+  "libraries": {
+    "aiven": {
+      "output": "",
+      "inputs": "sha256:b486e1b7580bb80d049dbef2ce3a46b6b57f75793037e2f5699f174ca0e51c16",
+      "versions": {
+        "0.50.0": {
+          "source": "v0.50.0",
+          "ref": "v0.50.0",
+          "fetched": {
+            "https://github.com/aiven/aiven-operator/releases/download/v0.50.0/deployment.yaml": "sha256:dbae82035f1bbf8613a48fea27463d9eb9e50a3cd957415f78948ec418ce64f7"
+          },
+          "files": "sha256:5b22dd330435b1ce279d00ff0a6fc0083c6e3a5e9fc23f3a8a9815d25d55a473"
+        },
+        "0.50.1": {
+          "source": "v0.50.1",
+          "ref": "v0.50.1",
+          "fetched": {
+            "https://github.com/aiven/aiven-operator/releases/download/v0.50.1/deployment.yaml": "sha256:f9463439ff00768d3e0289b9cd9bb77530cbfaa734e2edd664390265f59f9ac0"
+          },
+          "files": "sha256:ae72e5062f33d5a25863f0f8b1b81f35333e7ef81c53a07e7b8c716b7e210da6"
+        },
+        "0.51.0": {
+          "source": "v0.51.0",
+          "ref": "v0.51.0",
+          "fetched": {
+            "https://github.com/aiven/aiven-operator/releases/download/v0.51.0/deployment.yaml": "sha256:d0d89c0eb615293246d196949a2630192b3df43a3787d0c5d1b89d0359808b5b"
+          },
+          "files": "sha256:95528100029bc4efda3c0893ba1148e10cd11d90aaa4d1d9d99664a29349951f"
+        },
+        "0.52.0": {
+          "source": "v0.52.0",
+          "ref": "v0.52.0",
+          "fetched": {
+            "https://github.com/aiven/aiven-operator/releases/download/v0.52.0/deployment.yaml": "sha256:36dd54f42938b210f2db205271f44205766ccddb04c22e118abb8c9504f52bce"
+          },
+          "files": "sha256:35dcb5c8e81241f2b8ba9656c4e6b7674227fbcb4f47b1955a19bfc7456f33a4"
+        }
+      }
+    }
+  }
+}
