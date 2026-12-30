@@ -1,0 +1,10 @@
+{
+  "description": "fluent-bit Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "fluent-bit",
+    "repo": "https://fluent.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}

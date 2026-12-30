@@ -1,0 +1,10 @@
+{
+  "description": "kong Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "kong",
+    "repo": "https://charts.konghq.com",
+    "versionLimit": 4
+  }
+}

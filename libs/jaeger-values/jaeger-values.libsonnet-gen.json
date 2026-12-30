@@ -1,0 +1,10 @@
+{
+  "description": "jaeger Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "jaeger",
+    "repo": "https://jaegertracing.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}

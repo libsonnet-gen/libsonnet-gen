@@ -1,0 +1,10 @@
+{
+  "description": "metabase Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "metabase",
+    "repo": "https://pmint93.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}

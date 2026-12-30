@@ -1,0 +1,10 @@
+{
+  "description": "traefik Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "traefik",
+    "repo": "https://traefik.github.io/charts",
+    "versionLimit": 4
+  }
+}

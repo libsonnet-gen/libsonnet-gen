@@ -1,0 +1,10 @@
+{
+  "description": "datadog Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "datadog",
+    "repo": "https://helm.datadoghq.com",
+    "versionLimit": 4
+  }
+}

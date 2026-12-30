@@ -1,0 +1,10 @@
+{
+  "description": "crossplane Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "crossplane",
+    "repo": "https://charts.crossplane.io/stable",
+    "versionLimit": 4
+  }
+}

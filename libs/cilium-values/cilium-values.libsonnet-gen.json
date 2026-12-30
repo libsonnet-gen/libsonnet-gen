@@ -1,0 +1,10 @@
+{
+  "description": "cilium Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "cilium",
+    "repo": "https://helm.cilium.io",
+    "versionLimit": 4
+  }
+}

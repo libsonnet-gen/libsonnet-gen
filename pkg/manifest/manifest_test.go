@@ -243,7 +243,7 @@ func repositoryManifest(t *testing.T) ([]byte, string) {
 	require.NoError(t, err)
 	files, err := filepath.Glob(filepath.Join(root, "libs", "*", "*"+config.FileSuffix))
 	require.NoError(t, err)
-	require.Len(t, files, 113)
+	require.Len(t, files, 228)
 	libs := map[string]any{}
 	for _, f := range files {
 		name := filepath.Base(filepath.Dir(f))
@@ -281,7 +281,7 @@ func TestParse_RepositoryLibraries(t *testing.T) {
 	data, root := repositoryManifest(t)
 	m, problems := Parse(data, root)
 	require.Empty(t, problems)
-	require.Len(t, m.Libraries, 113)
+	require.Len(t, m.Libraries, 228)
 	for _, l := range m.Libraries {
 		file := filepath.Join(root, "libs", l.Name, l.Name+config.FileSuffix)
 		want, err := config.Load(file)

@@ -1,0 +1,10 @@
+{
+  "description": "headlamp Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "headlamp",
+    "repo": "https://kubernetes-sigs.github.io/headlamp",
+    "versionLimit": 4
+  }
+}

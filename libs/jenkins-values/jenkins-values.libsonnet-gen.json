@@ -1,0 +1,10 @@
+{
+  "description": "jenkins Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "jenkins",
+    "repo": "https://charts.jenkins.io",
+    "versionLimit": 4
+  }
+}

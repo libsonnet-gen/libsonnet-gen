@@ -1,0 +1,10 @@
+{
+  "description": "gitea Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "gitea",
+    "repo": "https://dl.gitea.com/charts",
+    "versionLimit": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "argocd-image-updater Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "argocd-image-updater",
+    "repo": "https://argoproj.github.io/argo-helm",
+    "versionLimit": 4
+  }
+}

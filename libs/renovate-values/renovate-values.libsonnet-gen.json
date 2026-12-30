@@ -1,0 +1,9 @@
+{
+  "description": "renovate Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "oci://ghcr.io/renovatebot/charts/renovate",
+    "versionLimit": 4
+  }
+}

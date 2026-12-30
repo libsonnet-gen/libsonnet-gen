@@ -1,0 +1,10 @@
+{
+  "description": "nfs-subdir-external-provisioner Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "nfs-subdir-external-provisioner",
+    "repo": "https://kubernetes-sigs.github.io/nfs-subdir-external-provisioner",
+    "versionLimit": 4
+  }
+}

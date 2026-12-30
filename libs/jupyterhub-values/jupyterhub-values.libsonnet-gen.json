@@ -1,0 +1,10 @@
+{
+  "description": "jupyterhub Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "jupyterhub",
+    "repo": "https://jupyterhub.github.io/helm-chart",
+    "versionLimit": 4
+  }
+}

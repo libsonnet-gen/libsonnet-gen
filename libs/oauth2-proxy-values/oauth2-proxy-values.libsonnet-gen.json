@@ -1,0 +1,10 @@
+{
+  "description": "oauth2-proxy Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "oauth2-proxy",
+    "repo": "https://oauth2-proxy.github.io/manifests",
+    "versionLimit": 4
+  }
+}

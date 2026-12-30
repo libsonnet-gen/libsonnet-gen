@@ -1,0 +1,10 @@
+{
+  "description": "authentik Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "authentik",
+    "repo": "https://charts.goauthentik.io",
+    "versionLimit": 4
+  }
+}

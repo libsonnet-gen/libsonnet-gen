@@ -1,0 +1,10 @@
+{
+  "description": "aws-load-balancer-controller Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "aws-load-balancer-controller",
+    "repo": "https://aws.github.io/eks-charts",
+    "versionLimit": 4
+  }
+}

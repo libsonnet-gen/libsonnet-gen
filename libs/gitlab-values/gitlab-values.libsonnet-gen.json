@@ -1,0 +1,10 @@
+{
+  "description": "gitlab Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "gitlab",
+    "repo": "https://charts.gitlab.io",
+    "versionLimit": 4
+  }
+}
