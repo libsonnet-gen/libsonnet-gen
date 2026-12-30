@@ -1,0 +1,10 @@
+{
+  "description": "opensearch Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "opensearch",
+    "repo": "https://opensearch-project.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}

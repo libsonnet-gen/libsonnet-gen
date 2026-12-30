@@ -20,7 +20,7 @@ concurrency:
   queue: max
 
 env:
-  GENERATOR_VERSION: v0.7.0
+  GENERATOR_VERSION: v0.7.1
 
 jobs:
   select:

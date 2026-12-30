@@ -1,0 +1,10 @@
+{
+  "description": "sonarqube Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "sonarqube",
+    "repo": "https://SonarSource.github.io/helm-chart-sonarqube",
+    "versionLimit": 4
+  }
+}

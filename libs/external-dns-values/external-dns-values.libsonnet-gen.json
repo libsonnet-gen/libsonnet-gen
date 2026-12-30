@@ -1,0 +1,10 @@
+{
+  "description": "external-dns Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "external-dns",
+    "repo": "https://kubernetes-sigs.github.io/external-dns",
+    "versionLimit": 4
+  }
+}

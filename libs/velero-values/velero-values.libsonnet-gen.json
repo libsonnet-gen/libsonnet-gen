@@ -1,0 +1,10 @@
+{
+  "description": "velero Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "velero",
+    "repo": "https://vmware-tanzu.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "kafka-ui Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "kafka-ui",
+    "repo": "https://ui.charts.kafbat.io",
+    "versionLimit": 4
+  }
+}

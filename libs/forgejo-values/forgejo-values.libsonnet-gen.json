@@ -1,0 +1,9 @@
+{
+  "description": "forgejo Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "oci://code.forgejo.org/forgejo-helm/forgejo",
+    "versionLimit": 4
+  }
+}

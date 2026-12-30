@@ -1,0 +1,10 @@
+{
+  "description": "kratos Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "kratos",
+    "repo": "https://k8s.ory.com/helm/charts",
+    "versionLimit": 4
+  }
+}

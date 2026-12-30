@@ -1,0 +1,10 @@
+{
+  "description": "cert-manager Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "cert-manager",
+    "repo": "https://charts.jetstack.io",
+    "versionLimit": 4
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "grafana-operator Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "oci://ghcr.io/grafana/helm-charts/grafana-operator",
+    "versionLimit": 4
+  }
+}

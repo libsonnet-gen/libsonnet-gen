@@ -1,0 +1,10 @@
+{
+  "description": "openebs Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "openebs",
+    "repo": "https://openebs.github.io/openebs",
+    "versionLimit": 4
+  }
+}

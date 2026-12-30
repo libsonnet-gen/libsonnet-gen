@@ -1,0 +1,10 @@
+{
+  "description": "argo-workflows Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "argo-workflows",
+    "repo": "https://argoproj.github.io/argo-helm",
+    "versionLimit": 4
+  }
+}

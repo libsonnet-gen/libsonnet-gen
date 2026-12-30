@@ -1,0 +1,10 @@
+{
+  "description": "longhorn Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "longhorn",
+    "repo": "https://charts.longhorn.io",
+    "versionLimit": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "keycloakx Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "keycloakx",
+    "repo": "https://codecentric.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "ingress-nginx Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "ingress-nginx",
+    "repo": "https://kubernetes.github.io/ingress-nginx",
+    "versionLimit": 4
+  }
+}

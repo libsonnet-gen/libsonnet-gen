@@ -1,0 +1,10 @@
+{
+  "description": "rook-ceph Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "rook-ceph",
+    "repo": "https://charts.rook.io/release",
+    "versionLimit": 4
+  }
+}

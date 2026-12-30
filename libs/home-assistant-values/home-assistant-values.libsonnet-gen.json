@@ -1,0 +1,10 @@
+{
+  "description": "home-assistant Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "home-assistant",
+    "repo": "https://pajikos.github.io/home-assistant-helm-chart",
+    "versionLimit": 4
+  }
+}

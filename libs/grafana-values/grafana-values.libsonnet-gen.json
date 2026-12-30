@@ -1,0 +1,10 @@
+{
+  "description": "grafana Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "grafana",
+    "repo": "https://grafana-community.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}

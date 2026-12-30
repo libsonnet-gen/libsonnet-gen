@@ -1,0 +1,10 @@
+{
+  "description": "kyverno Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "kyverno",
+    "repo": "https://kyverno.github.io/kyverno",
+    "versionLimit": 4
+  }
+}

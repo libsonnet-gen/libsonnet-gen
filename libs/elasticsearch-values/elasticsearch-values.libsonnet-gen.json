@@ -1,0 +1,10 @@
+{
+  "description": "elasticsearch Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "elasticsearch",
+    "repo": "https://helm.elastic.co",
+    "versionLimit": 4
+  }
+}

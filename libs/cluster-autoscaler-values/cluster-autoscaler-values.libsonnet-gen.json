@@ -1,0 +1,10 @@
+{
+  "description": "cluster-autoscaler Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "cluster-autoscaler",
+    "repo": "https://kubernetes.github.io/autoscaler",
+    "versionLimit": 4
+  }
+}

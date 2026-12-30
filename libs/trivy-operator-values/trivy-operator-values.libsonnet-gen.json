@@ -1,0 +1,10 @@
+{
+  "description": "trivy-operator Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "trivy-operator",
+    "repo": "https://aquasecurity.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "dex Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "dex",
+    "repo": "https://charts.dexidp.io",
+    "versionLimit": 4
+  }
+}

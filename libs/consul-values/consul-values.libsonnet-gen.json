@@ -1,0 +1,10 @@
+{
+  "description": "consul Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "consul",
+    "repo": "https://helm.releases.hashicorp.com",
+    "versionLimit": 4
+  }
+}

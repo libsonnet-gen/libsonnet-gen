@@ -1,0 +1,10 @@
+{
+  "description": "falco Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "falco",
+    "repo": "https://falcosecurity.github.io/charts",
+    "versionLimit": 4
+  }
+}

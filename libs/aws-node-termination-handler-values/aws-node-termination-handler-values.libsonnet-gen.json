@@ -1,0 +1,10 @@
+{
+  "description": "aws-node-termination-handler Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "aws-node-termination-handler",
+    "repo": "https://aws.github.io/eks-charts",
+    "versionLimit": 4
+  }
+}

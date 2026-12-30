@@ -1,0 +1,10 @@
+{
+  "description": "kube-prometheus-stack Helm values jsonnet library",
+  "type": "helm",
+  "discover": {
+    "type": "helm",
+    "chart": "kube-prometheus-stack",
+    "repo": "https://prometheus-community.github.io/helm-charts",
+    "versionLimit": 4
+  }
+}
