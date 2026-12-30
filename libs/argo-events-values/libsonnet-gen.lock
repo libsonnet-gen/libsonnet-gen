@@ -1,0 +1,40 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230131424-ef987e4a53ef",
+  "libraries": {
+    "argo-events-values": {
+      "output": "",
+      "inputs": "sha256:b376c1b432a2efb7d7b5a8d62e3782dc275585d40076b3a05d9b3c3c45fe6594",
+      "versions": {
+        "2.4.29": {
+          "source": "2.4.29",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-events-2.4.29/argo-events-2.4.29.tgz": "sha256:0f2643f6d3633545634367a186f4953f0200a6c6892a6c08a93533c1793aaca3"
+          },
+          "files": "sha256:73958910d4d029718f11cdf0df5417579e8f792152e832401ba37e5ad2b2fb43"
+        },
+        "2.4.30": {
+          "source": "2.4.30",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-events-2.4.30/argo-events-2.4.30.tgz": "sha256:d993ab88f8c26804d3013380479228bc78a8c30f66dad487d9a3d89b6cc9a3d5"
+          },
+          "files": "sha256:b42b636660fdc831f6a20d28c72c79fdd698584bf6a055639a360e86d2366c2b"
+        },
+        "2.5.0": {
+          "source": "2.5.0",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-events-2.5.0/argo-events-2.5.0.tgz": "sha256:4be9eb45dbfd0686b9556578b5446a2a0a2d5c9df295c862b6902155d4692964"
+          },
+          "files": "sha256:b42b636660fdc831f6a20d28c72c79fdd698584bf6a055639a360e86d2366c2b"
+        },
+        "2.5.1": {
+          "source": "2.5.1",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-events-2.5.1/argo-events-2.5.1.tgz": "sha256:6a45fe8eabc6cb673ccd75ec09af54d0d9d88c5b9ec6924fdba09dd54fcbcde6"
+          },
+          "files": "sha256:b42b636660fdc831f6a20d28c72c79fdd698584bf6a055639a360e86d2366c2b"
+        }
+      }
+    }
+  }
+}
