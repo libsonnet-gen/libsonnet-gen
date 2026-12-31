@@ -1,0 +1,40 @@
+{
+  "lockVersion": 1,
+  "generator": "v0.7.2-0.20261230174730-c3c440944911",
+  "libraries": {
+    "argo-rollouts-values": {
+      "output": "",
+      "inputs": "sha256:0c9126311cc8da43720eb9ebbca8dd4995f869bfa76369011667adff57abaf79",
+      "versions": {
+        "2.44.0": {
+          "source": "2.44.0",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-rollouts-2.44.0/argo-rollouts-2.44.0.tgz": "sha256:57ffb7ceb21c2f9a7c4c32269c084f44b7b7da805f5d0a27411cb3977fa5b84b"
+          },
+          "files": "sha256:56afb61d56c4670bbf79f605e31b60fbf0cae3167398528e5a5b7390cbc5b7f5"
+        },
+        "2.44.1": {
+          "source": "2.44.1",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-rollouts-2.44.1/argo-rollouts-2.44.1.tgz": "sha256:2bb1ec95c88266adf1ca9b532fcfbd5eddacf029cdf78c5c504f38a6741920ae"
+          },
+          "files": "sha256:56afb61d56c4670bbf79f605e31b60fbf0cae3167398528e5a5b7390cbc5b7f5"
+        },
+        "2.44.2": {
+          "source": "2.44.2",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-rollouts-2.44.2/argo-rollouts-2.44.2.tgz": "sha256:b18653d5b25ae50e46cf856570d2794a35f81e8affbb843590fd496abf6aff13"
+          },
+          "files": "sha256:c75d5b8fab66d5c7349bdf174a3a0ddee1d60e7efae2ab0f76b44850e2a5aa01"
+        },
+        "2.44.3": {
+          "source": "2.44.3",
+          "fetched": {
+            "https://github.com/argoproj/argo-helm/releases/download/argo-rollouts-2.44.3/argo-rollouts-2.44.3.tgz": "sha256:a018400535934eec3592f2af823a2a3034a8543843f8f2260007ab94fa2341cd"
+          },
+          "files": "sha256:c75d5b8fab66d5c7349bdf174a3a0ddee1d60e7efae2ab0f76b44850e2a5aa01"
+        }
+      }
+    }
+  }
+}
